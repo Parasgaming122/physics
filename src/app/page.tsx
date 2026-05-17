@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Ruler, Move, ArrowRight, Weight, Zap, StretchHorizontal,
-  Waves, Layers, Plug, CircuitBoard, Atom, Radio,
+  Waves, Layers, Plug, CircuitBoard, Atom,
   BookOpen, Calculator, Brain, Lightbulb, Clock, ChevronDown,
   ChevronUp, ChevronRight, RotateCcw, CheckCircle2,
   AlertTriangle, GraduationCap, Search, Sparkles, Target,
@@ -34,7 +34,7 @@ import {
 // ─── Icon mapping ───
 const iconMap: Record<string, React.ElementType> = {
   Ruler, Move, ArrowRight, Weight, Zap, StretchHorizontal,
-  Waves, Layers, Plug, CircuitBoard, Atom, Radio,
+  Waves, Layers, Plug, CircuitBoard, Atom,
 };
 
 // ─── Countdown Timer ───
@@ -185,7 +185,7 @@ function DashboardSection({ onNavigateToTopic }: { onNavigateToTopic: (topicId: 
           <div className="grid sm:grid-cols-3 gap-4">
             {[
               { day: "Day 1", title: "Master Fundamentals", desc: "Review ALL formulas & definitions. Focus on Chapters 1-6. Do past paper MCQs." },
-              { day: "Day 2", title: "Advanced Topics", desc: "Cover Chapters 7-12. Practice graph skills. Work through structured questions." },
+              { day: "Day 2", title: "Advanced Topics", desc: "Cover Chapters 7-11. Practice graph skills. Work through structured questions." },
               { day: "Day 3", title: "Full Practice", desc: "Complete 2+ full past papers timed. Review mark schemes. Sleep well!" },
             ].map((d) => (
               <div key={d.day} className="space-y-1">

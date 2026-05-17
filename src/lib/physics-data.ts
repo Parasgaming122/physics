@@ -251,15 +251,19 @@ export const topics: Topic[] = [
       {
         title: "Collisions",
         content: [
-          "Elastic collision: both momentum and kinetic energy are conserved.",
+          "Elastic collision: both momentum AND kinetic energy are conserved. This is a key requirement in the AS syllabus.",
+          "For elastic collisions, you can apply BOTH conservation of momentum AND conservation of kinetic energy simultaneously to solve for final velocities.",
+          "In a head-on elastic collision between two objects: the relative speed of approach equals the relative speed of separation.",
           "Inelastic collision: momentum is conserved but kinetic energy is NOT (some KE converts to heat/sound/deformation).",
-          "Perfectly inelastic collision: objects stick together after collision.",
-          "To solve collision problems: apply conservation of momentum in one direction."
+          "Perfectly inelastic collision: objects stick together after collision (maximum KE loss for given momentum conservation).",
+          "To solve collision problems: always apply conservation of momentum. For elastic collisions, also apply conservation of KE."
         ],
         keyPoints: [
-          "Always state 'momentum is conserved' in collision questions",
+          "In elastic collisions BOTH momentum and KE are conserved — know this well",
           "For 2D collisions, conserve momentum in each direction separately",
-          "If asked to determine collision type, calculate total KE before and after"
+          "If asked to determine collision type, calculate total KE before and after",
+          "Relative speed of approach = relative speed of separation (elastic only)",
+          "A perfectly inelastic collision has the maximum possible KE loss"
         ]
       }
     ],
@@ -968,87 +972,111 @@ export const topics: Topic[] = [
     color: "purple",
     subtopics: [
       {
-        title: "Atomic Structure",
+        title: "Atoms, Nuclei and Radiation",
         content: [
           "Atom consists of: nucleus (protons + neutrons) and electrons in shells.",
-          "Proton: charge = +1.60×10⁻¹⁹ C, mass ≈ 1.67×10⁻²⁷ kg.",
-          "Neutron: charge = 0, mass ≈ 1.67×10⁻²⁷ kg (slightly more than proton).",
-          "Electron: charge = -1.60×10⁻¹⁹ C, mass ≈ 9.11×10⁻³¹ kg.",
-          "Atomic number Z = number of protons.",
-          "Mass (nucleon) number A = number of protons + neutrons.",
-          "Isotopes: same Z (same element), different A (different number of neutrons).",
-          "Specific charge = charge/mass. For a nucleus: specific charge = Ze/(Amₚ)."
+          "Proton: charge = +e, mass ≈ 1.67×10⁻²⁷ kg. Neutron: charge = 0, mass slightly greater than proton.",
+          "Electron: charge = -e, mass ≈ 9.11×10⁻³¹ kg (much less than nucleons).",
+          "Atomic number Z = number of protons. Mass (nucleon) number A = number of protons + neutrons.",
+          "Isotopes: same Z (same element), different A (different number of neutrons). Same chemical properties, different physical properties.",
+          "Specific charge = charge/mass. For a nucleus: specific charge = Ze/(Amₚ).",
+          "Rutherford scattering: alpha particles directed at thin gold foil. Most pass through, some deflected, few bounce back. Evidence for small, dense, positively charged nucleus.",
+          "Nucleus is ~10⁻¹⁵ m, atom is ~10⁻¹⁰ m. Atom is mostly empty space.",
+          "Radiation types: alpha (⁴₂He, helium nucleus), beta-minus (⁰₋₁e, electron), beta-plus (⁰₊₁e, positron), gamma (⁰₀γ, high-energy photon).",
+          "Alpha: highly ionizing, short range (~few cm in air, stopped by paper). Beta: moderately ionizing, medium range (~few mm in aluminium). Gamma: weakly ionizing, long range (stopped by thick lead).",
+          "Background radiation: from cosmic rays, rocks (radon gas), medical sources, nuclear fallout."
         ],
         keyPoints: [
           "Know relative masses and charges of all subatomic particles",
           "Specific charge: q/m — know how to calculate it",
-          "Isotopes have the same chemical properties but different physical properties"
+          "Rutherford scattering is key evidence for nuclear model of atom",
+          "Alpha: ⁴₂He, Beta-minus: ⁰₋₁e, Beta-plus: ⁰₊₁e, Gamma: ⁰₀γ",
+          "Always check A and Z are conserved in decay equations"
         ]
       },
       {
-        title: "Fundamental Particles & Forces",
+        title: "Fundamental Particles",
         content: [
-          "There are four fundamental forces: gravitational, electromagnetic, strong nuclear, weak nuclear.",
-          "Hadrons: particles that feel the strong nuclear force (made of quarks). Include baryons (3 quarks) and mesons (quark-antiquark pair).",
-          "Leptons: fundamental particles that do NOT feel the strong force. Include electron, muon, neutrinos and their antiparticles.",
-          "Quarks: come in 6 'flavours': up (u), down (d), strange (s), charm (c), top (t), bottom (b).",
-          "For AS: focus on u (charge +⅔e) and d (charge -⅓e).",
-          "Proton = uud; neutron = udd.",
-          "Exchange particles (gauge bosons): photon (EM), W± and Z⁰ (weak), gluon (strong), graviton (gravity - not yet observed)."
+          "There are four fundamental forces: gravitational (infinite range), electromagnetic (infinite range), strong nuclear (short range ~fm), weak nuclear (very short range).",
+          "Exchange particles (gauge bosons): photon (EM), W± and Z⁰ (weak), gluon (strong), graviton (gravity - not yet observed).",
+          "Hadrons: particles that feel the strong nuclear force (made of quarks). Include baryons (3 quarks, e.g., proton, neutron) and mesons (quark-antiquark pair).",
+          "Leptons: fundamental particles that do NOT feel the strong force. Include electron (e⁻), muon (μ⁻), electron neutrino (νₑ), muon neutrino (νμ) and their antiparticles.",
+          "Quarks: come in 6 'flavours': up (u, charge +⅔e), down (d, charge -⅓e), strange (s), charm (c), top (t), bottom (b).",
+          "For AS: focus on u and d quarks. Proton = uud; neutron = udd.",
+          "The weak force is responsible for beta decay (changes quark flavor: d → u or u → d).",
+          "In any particle interaction: charge, baryon number, lepton number, and energy are conserved.",
+          "Baryon number B: baryons B=+1, antibaryons B=-1, mesons and leptons B=0.",
+          "Lepton numbers Lₑ and Lμ are conserved SEPARATELY.",
+          "Strangeness S: conserved in strong interactions, NOT conserved in weak interactions."
         ],
         keyPoints: [
-          "Know the quark composition of proton (uud) and neutron (udd)",
-          "Leptons: e⁻, μ⁻, νe, νμ (and their antiparticles)",
-          "The weak force is responsible for beta decay"
+          "Know the quark composition: proton (uud), neutron (udd)",
+          "Leptons: e⁻, μ⁻, νₑ, νμ (and their antiparticles)",
+          "Conservation laws: charge, baryon number, lepton number, energy",
+          "Strangeness is NOT conserved in weak interactions",
+          "Exchange particle for EM force is photon, for weak force is W±/Z⁰"
         ]
       },
       {
         title: "Radioactive Decay",
         content: [
-          "Alpha decay: emits ⁴₂He (alpha particle). A decreases by 4, Z decreases by 2.",
-          "Beta-minus decay: a neutron becomes a proton + electron + antineutrino. d → u + e⁻ + v̄ₑ.",
-          "Beta-plus (positron) decay: a proton becomes a neutron + positron + neutrino. u → d + e⁺ + vₑ.",
-          "Gamma emission: nucleus releases excess energy as a gamma ray photon. No change in A or Z.",
-          "In beta decay, a quark changes flavor (weak force).",
-          "Background radiation: from cosmic rays, rocks, medical sources, etc."
+          "Radioactive decay is spontaneous (cannot be predicted which nucleus will decay next) and random (each nucleus has an equal probability of decay per unit time).",
+          "Activity A = rate of decay = ΔN/Δt. Unit: Becquerel (Bq) = decays per second.",
+          "Decay constant λ = probability of decay per unit time for each nucleus. Unit: s⁻¹.",
+          "A = λN (activity = decay constant × number of undecayed nuclei).",
+          "Half-life t½ = time for half of the radioactive nuclei to decay. t½ = ln2/λ = 0.693/λ.",
+          "Half-life is independent of the amount of substance or physical conditions.",
+          "Exponential decay: N = N₀e^(-λt), A = A₀e^(-λt).",
+          "Useful form: ln(N₀/N) = λt for solving decay problems.",
+          "Carbon-14 dating: used for organic materials up to ~50,000 years old. Relies on knowing initial ratio of C-14/C-12."
         ],
         keyPoints: [
-          "Alpha: ⁴₂He, Beta-minus: ⁰₋₁e, Gamma: ⁰₀γ",
-          "In beta-minus decay: n → p + e⁻ + v̄ₑ (d → u + e⁻ + v̄ₑ)",
-          "Always check A and Z are conserved on both sides"
+          "A = λN is a key formula — know it well",
+          "Half-life is INDEPENDENT of the amount of substance",
+          "ln(N₀/N) = λt is very useful for solving problems",
+          "Decay is random AND spontaneous — know the difference",
+          "Graph of N vs t is exponential; ln(N) vs t is a straight line with gradient = -λ"
         ]
       },
       {
-        title: "Particle Interactions",
+        title: "Energy Levels and Photons",
         content: [
-          "In any particle reaction: charge, baryon number, lepton number, and energy are conserved.",
-          "Baryon number B: baryons have B=1, antibaryons have B=-1, mesons and leptons have B=0.",
-          "Lepton number L: leptons have L=+1, antileptons have L=-1, all others have L=0.",
-          "Electron lepton number Lₑ and muon lepton number Lμ are conserved SEPARATELY.",
-          "Strangeness S: conserved in strong interactions, NOT conserved in weak interactions (e.g., beta decay)."
+          "Electrons in atoms occupy discrete (quantised) energy levels.",
+          "Ground state: lowest energy level (n=1 for hydrogen). Electrons normally occupy ground state.",
+          "Excitation: electron absorbs a photon with EXACTLY the right energy to move to a higher energy level.",
+          "De-excitation: electron moves to a lower energy level, emitting a photon with energy equal to the energy difference.",
+          "Photon energy: E = hf = hc/λ = ΔE = E_upper - E_lower.",
+          "Line emission spectrum: discrete wavelengths emitted when excited atoms de-excite. Each element produces a unique pattern.",
+          "Line absorption spectrum: continuous spectrum with dark lines at wavelengths absorbed by atoms.",
+          "Ionisation: removing an electron completely from an atom (requires energy ≥ ionisation energy).",
+          "Ionisation energy: the minimum energy needed to remove an electron from the ground state."
         ],
         keyPoints: [
-          "Conservation laws: charge, baryon number, lepton number, energy",
-          "Know which quantities are conserved in strong vs weak interactions",
-          "Strangeness is NOT conserved in weak interactions"
-        ]
-      },
-      {
-        title: "Energy Levels & Photons",
-        content: [
-          "Electrons in atoms occupy discrete energy levels (quantised).",
-          "Excitation: electron moves to a higher energy level by absorbing a photon with EXACTLY the right energy.",
-          "De-excitation: electron moves to a lower energy level, emitting a photon.",
-          "Photon energy: E = hf = hc/λ.",
-          "Line emission spectrum: discrete wavelengths emitted, unique to each element.",
-          "Line absorption spectrum: continuous spectrum with dark lines (absorbed wavelengths).",
-          "Ground state: lowest energy level (n=1 for hydrogen).",
-          "Ionisation: removing an electron completely from an atom."
-        ],
-        keyPoints: [
-          "E_photon = hf = E_upper - E_lower",
+          "E_photon = hf = E_upper - E_lower (energy difference between levels)",
           "Spectral lines are evidence for discrete energy levels",
-          "Ionisation energy = energy needed to remove electron from ground state"
+          "Ionisation energy = energy needed to remove electron from ground state",
+          "Absorption spectrum: dark lines match the emission lines for that element"
+        ]
+      },
+      {
+        title: "Photoelectric Effect",
+        content: [
+          "The photoelectric effect is the emission of electrons from a metal surface when electromagnetic radiation is incident on it.",
+          "Key observations: (1) No photoelectrons emitted if frequency f < threshold frequency f₀, regardless of intensity. (2) Maximum KE of photoelectrons is independent of intensity but depends on frequency. (3) Number of photoelectrons per second is proportional to intensity.",
+          "Work function φ: the minimum energy required to remove an electron from the metal surface.",
+          "Threshold frequency f₀ = φ/h: minimum frequency for photoelectric emission to occur.",
+          "Einstein's photoelectric equation: hf = φ + KE_max, or KE_max = hf - φ.",
+          "For f > f₀: KE_max increases linearly with f. For f = f₀: KE_max = 0.",
+          "Threshold wavelength: λ₀ = c/f₀ = hc/φ.",
+          "The photoelectric effect is evidence for the particle nature of light (photons).",
+          "Increasing intensity increases number of photons (more photoelectrons per second) but does NOT increase KE_max."
+        ],
+        keyPoints: [
+          "hf = φ + KE_max is the key equation — know it",
+          "Threshold frequency f₀ = φ/h — below this, NO emission regardless of intensity",
+          "Intensity affects NUMBER of photoelectrons, not their maximum KE",
+          "KE_max depends on frequency only, not intensity",
+          "This is evidence for particle model of light (photons)"
         ]
       }
     ],
@@ -1056,13 +1084,20 @@ export const topics: Topic[] = [
       { name: "Photon Energy", formula: "E = hf = hc/λ", units: "J" },
       { name: "Specific Charge", formula: "q/m = Ze/(Amₚ)" },
       { name: "Energy Levels", formula: "ΔE = E_upper - E_lower = hf" },
-      { name: "Work Function", formula: "hf = φ + KE_max" },
+      { name: "Einstein's Photoelectric Equation", formula: "hf = φ + KE_max", units: "J" },
+      { name: "Threshold Frequency", formula: "f₀ = φ / h", units: "Hz" },
+      { name: "Threshold Wavelength", formula: "λ₀ = hc / φ", units: "m" },
       { name: "de Broglie Wavelength", formula: "λ = h/p = h/(mv)", units: "m" },
       { name: "Planck's Constant", formula: "h = 6.63 × 10⁻³⁴ J·s" },
-      { name: "Electronvolt", formula: "1 eV = 1.60 × 10⁻¹⁹ J" }
+      { name: "Electronvolt", formula: "1 eV = 1.60 × 10⁻¹⁹ J" },
+      { name: "Activity", formula: "A = λN", units: "Bq" },
+      { name: "Half-life", formula: "t½ = ln2 / λ", units: "s" },
+      { name: "Exponential Decay (N)", formula: "N = N₀e^(-λt)" },
+      { name: "Exponential Decay (A)", formula: "A = A₀e^(-λt)" }
     ],
     definitions: [
       { term: "Isotope", definition: "Atoms of the same element with the same number of protons but different numbers of neutrons." },
+      { term: "Specific Charge", definition: "The ratio of the total charge of an object to its mass. For a nucleus: Ze/(Amₚ)." },
       { term: "Hadron", definition: "A particle that is affected by the strong nuclear force. Made of quarks." },
       { term: "Lepton", definition: "A fundamental particle that is not affected by the strong nuclear force. Includes electrons and neutrinos." },
       { term: "Quark", definition: "A fundamental particle with a fractional charge (⅔e or -⅓e) that is a constituent of hadrons." },
@@ -1071,113 +1106,19 @@ export const topics: Topic[] = [
       { term: "Excitation", definition: "The process of an electron absorbing energy and moving to a higher energy level within an atom." },
       { term: "Ionisation", definition: "The process of removing an electron from an atom, creating a positive ion." },
       { term: "Work Function", definition: "The minimum energy required to remove an electron from the surface of a metal." },
+      { term: "Threshold Frequency", definition: "The minimum frequency of electromagnetic radiation that can cause the emission of photoelectrons from a particular metal surface." },
+      { term: "Photoelectric Effect", definition: "The emission of electrons from a metal surface when electromagnetic radiation of frequency greater than the threshold frequency is incident on it." },
+      { term: "Activity", definition: "The rate at which nuclei decay in a radioactive sample. A = λN. Unit: Becquerel (Bq)." },
+      { term: "Decay Constant", definition: "The probability of decay per unit time for each nucleus." },
+      { term: "Half-life", definition: "The time taken for half of the radioactive nuclei in a sample to decay." },
       { term: "de Broglie Wavelength", definition: "The wavelength associated with a moving particle. λ = h/p." }
     ],
     examTips: [
       "In particle equations, ALWAYS check conservation of charge, baryon number, lepton number",
       "Know the quark composition: proton=uud, neutron=udd",
-      "For photon questions: E = hf = hc/λ, use eV when appropriate"
-    ]
-  },
-  {
-    id: "nuclear-physics",
-    number: 12,
-    title: "Nuclear Physics",
-    icon: "Radio",
-    color: "red",
-    subtopics: [
-      {
-        title: "Nuclear Structure & Stability",
-        content: [
-          "The nucleus contains protons and neutrons (nucleons), held together by the strong nuclear force.",
-          "Strong nuclear force: attractive up to ~3fm, repulsive below ~0.5fm. Very short range.",
-          "Stable nuclei tend to have more neutrons than protons for heavier elements.",
-          "Nuclear radius: R = R₀A^(1/3), where R₀ ≈ 1.2 × 10⁻¹⁵ m.",
-          "Nuclear density is the same for all nuclei (density is independent of A).",
-          "Evidence for nuclear structure: Rutherford scattering, alpha particle scattering."
-        ],
-        keyPoints: [
-          "R = R₀A^(1/3) — know this formula",
-          "Strong force: short range, attractive up to ~3fm, repulsive below ~0.5fm",
-          "Nuclear density is constant (unlike atomic radius which increases with A)"
-        ]
-      },
-      {
-        title: "Radioactivity & Half-Life",
-        content: [
-          "Activity A = rate of decay = ΔN/Δt. Unit: Becquerel (Bq) = decays/s.",
-          "Decay constant λ = probability of decay per unit time.",
-          "A = λN (activity = decay constant × number of undecayed nuclei).",
-          "Half-life t½ = time for half of the radioactive nuclei to decay.",
-          "t½ = ln2/λ = 0.693/λ.",
-          "Exponential decay: N = N₀e^(-λt), A = A₀e^(-λt).",
-          "Carbon-14 dating: used for organic materials up to ~50,000 years old."
-        ],
-        keyPoints: [
-          "A = λN is a key formula",
-          "Half-life is INDEPENDENT of the amount of substance",
-          "ln(N₀/N) = λt is useful for solving decay problems"
-        ]
-      },
-      {
-        title: "Mass Defect & Binding Energy",
-        content: [
-          "Mass defect Δm = (mass of individual nucleons) - (mass of nucleus).",
-          "The 'missing' mass has been converted to binding energy.",
-          "E = mc² (Einstein's mass-energy equation).",
-          "Binding energy = Δm × c² (energy released when nucleus is formed from nucleons).",
-          "Binding energy per nucleon: average energy needed to remove each nucleon.",
-          "Iron-56 has the highest binding energy per nucleon (most stable nucleus).",
-          "Nuclear fission: heavy nucleus splits → lighter nuclei. Energy released because products have higher binding energy per nucleon.",
-          "Nuclear fusion: light nuclei join → heavier nucleus. Energy released because product has higher binding energy per nucleon."
-        ],
-        keyPoints: [
-          "E = mc² converts mass defect to binding energy",
-          "Binding energy per nucleon curve: peak at Fe-56",
-          "Both fission and fusion move towards Fe-56, releasing energy"
-        ]
-      },
-      {
-        title: "Nuclear Fission & Fusion",
-        content: [
-          "Fission: a heavy nucleus (e.g., U-235) absorbs a neutron and splits into two lighter nuclei, releasing neutrons and energy.",
-          "Chain reaction: neutrons from fission cause further fission reactions.",
-          "Critical mass: minimum mass of fissionable material needed to sustain a chain reaction.",
-          "Controlled fission: nuclear power stations use control rods (boron) to absorb neutrons.",
-          "Fusion: two light nuclei (e.g., deuterium and tritium) combine to form a heavier nucleus, releasing energy.",
-          "Fusion requires extremely high temperatures (>10⁷ K) to overcome electrostatic repulsion.",
-          "Fusion is the process in stars and is cleaner than fission (less radioactive waste)."
-        ],
-        keyPoints: [
-          "Fission: heavy → lighter + neutrons + energy",
-          "Fusion: light → heavier + energy",
-          "Both processes increase binding energy per nucleon"
-        ]
-      }
-    ],
-    formulas: [
-      { name: "Nuclear Radius", formula: "R = R₀A^(1/3)", notes: "R₀ ≈ 1.2 × 10⁻¹⁵ m" },
-      { name: "Activity", formula: "A = λN", units: "Bq" },
-      { name: "Half-life", formula: "t½ = ln2 / λ", units: "s" },
-      { name: "Decay Equation", formula: "N = N₀e^(-λt)" },
-      { name: "Activity Decay", formula: "A = A₀e^(-λt)" },
-      { name: "Mass-Energy", formula: "E = mc²", units: "J" },
-      { name: "Binding Energy", formula: "BE = Δm × c²", units: "J" },
-      { name: "1 u (atomic mass unit)", formula: "1 u = 1.661 × 10⁻²⁷ kg = 931.5 MeV" }
-    ],
-    definitions: [
-      { term: "Half-life", definition: "The time taken for half of the radioactive nuclei in a sample to decay." },
-      { term: "Activity", definition: "The rate at which nuclei decay in a radioactive sample. A = λN. Unit: Becquerel (Bq)." },
-      { term: "Decay Constant", definition: "The probability of decay per unit time for each nucleus." },
-      { term: "Mass Defect", definition: "The difference between the mass of the separated nucleons and the mass of the nucleus." },
-      { term: "Binding Energy", definition: "The minimum energy required to completely separate a nucleus into its individual nucleons." },
-      { term: "Nuclear Fission", definition: "The splitting of a heavy nucleus into two lighter nuclei, accompanied by the release of energy and neutrons." },
-      { term: "Nuclear Fusion", definition: "The joining of two light nuclei to form a heavier nucleus, accompanied by the release of energy." }
-    ],
-    examTips: [
-      "For decay problems, show the logarithmic working: ln(N₀/N) = λt",
-      "Binding energy per nucleon graph: know how to identify fission and fusion regions",
-      "In fission, count neutrons to determine if chain reaction is possible"
+      "For photon questions: E = hf = hc/λ, use eV when appropriate",
+      "For photoelectric effect: always identify φ and f₀ before using hf = φ + KE_max",
+      "For decay problems: use ln(N₀/N) = λt to find time or half-life"
     ]
   }
 ];
@@ -1237,7 +1178,7 @@ export const examTips: ExamTip[] = [
     tips: [
       "Day 1: Review ALL formulas and definitions (make flashcards, test yourself)",
       "Day 1: Do past paper questions on Topics 1-6 (focus on method, not just answers)",
-      "Day 2: Review remaining topics (7-12) and do past paper questions",
+      "Day 2: Review remaining topics (7-11) and do past paper questions",
       "Day 2: Practice drawing graphs and interpreting data",
       "Day 3: Do at least 2 full past papers under timed conditions",
       "Day 3: Review mark schemes for questions you got wrong",
