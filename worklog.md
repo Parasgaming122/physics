@@ -196,3 +196,33 @@ Stage Summary:
 - Videos show as link cards instead of broken embeds
 - Reference section significantly expanded with 6 new tables/cards
 - Clean lint, page serving at 200
+
+---
+Task ID: 6
+Agent: Main Agent
+Task: Completely rewrite print system with new window approach and two-mode dialog
+
+Work Log:
+- Root cause of "grey rectangle" bug: print-area div was inside screen-wrapper which had `display:none` in print CSS — so the content was hidden too
+- Root cause of conflicting CSS: `.print-content` had both `position: static` and `position: fixed` declared
+- Completely rewrote print system:
+  - Switched from hidden div approach to **new window** approach (window.open)
+  - Print CSS now embedded as PRINT_CSS constant, written directly into new window's `<style>` tag
+  - No conflicts with main page CSS at all
+  - `openPrintWindow()` opens new window, writes full HTML document, then calls `.print()`
+  - Removed old `print-area` div, `screen-wrapper` class, `handleQuickPrint()` from main component
+  - Simplified globals.css print rules (just basic body reset + .no-print hide)
+- Redesigned PrintDialog with two distinct modes:
+  - **By Topic (Book)**: Select topics as chapters → choose sections per topic (notes, formulas, definitions, exam tips) → prints like a book with page breaks between topics
+  - **Standalone Sections**: No topic selection needed → print ALL formulas / ALL definitions / ALL notes across all topics at once
+  - Additional global sections (Exam Traps, Marking Scheme) available in both modes
+  - Clear descriptions explaining each mode
+  - Separate state for topic-sections, standalone-sections, and global-sections
+- Rewrote `buildPrintHtml()` to accept mode parameter and handle both layouts
+
+Stage Summary:
+- Printing now works by opening a clean new browser window with embedded print CSS
+- Two-mode dialog: "By Topic (Book)" and "Standalone Sections"
+- Standalone mode allows printing formulas/definitions independently without topic selection
+- All print CSS is self-contained in the new window (no conflicts)
+- Lint clean, page serving at 200

@@ -293,83 +293,184 @@ const colorClasses: Record<string, { bg: string; text: string; border: string; l
 
 const getColorStyle = (color: string) => colorClasses[color] || colorClasses.emerald;
 
+// ─── Print Styles (embedded in new window) ───
+const PRINT_CSS = `
+  @page { size: A4; margin: 15mm 12mm 20mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; background: #fff; padding: 0; }
+  .ph { font-size: 9pt; color: #888; text-align: center; padding-bottom: 6px; border-bottom: 1px solid #ccc; margin-bottom: 14px; }
+  .sh { font-size: 15pt; font-weight: bold; border-bottom: 2px solid #333; padding-bottom: 4px; margin-top: 16px; margin-bottom: 8px; break-after: avoid; color: #111; }
+  .sh:first-of-type { margin-top: 0; }
+  .ssh { font-size: 12pt; font-weight: bold; border-bottom: 1px solid #aaa; padding-bottom: 2px; margin-top: 10px; margin-bottom: 6px; break-after: avoid; color: #333; }
+  .card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6px; border: 1px solid #ddd; padding: 6px 8px; border-radius: 3px; }
+  .formula { border: 1px solid #444; padding: 5px 8px; margin: 3px 0; background: #f6f6f6; break-inside: avoid; font-family: "Courier New", monospace; font-size: 10pt; border-radius: 2px; }
+  .badge { display: inline-block; padding: 0 5px; border: 1px solid #999; border-radius: 3px; font-size: 8pt; color: #555; background: #eee; margin-left: 4px; }
+  .trap { border-left: 3px solid #c00; padding-left: 8px; margin: 5px 0; break-inside: avoid; }
+  .trap-solution { color: #065f06; }
+  .tip { border-left: 3px solid #c90; padding-left: 8px; margin: 5px 0; break-inside: avoid; }
+  .pb { break-after: page; page-break-after: always; }
+  p, li { font-size: 10pt; }
+  ul, ol { padding-left: 18px; }
+  li { margin-bottom: 2px; }
+  strong { font-weight: 700; }
+`;
+
 // ─── Print Content Builder ───
-function buildPrintHtml(topicsToPrint: Set<string>, sectionsToPrint: Set<string>) {
-  let html = "";
-  const selTopics = topics.filter((t) => topicsToPrint.has(t.id));
+function buildPrintHtml(
+  mode: "topic" | "standalone",
+  selectedTopics: Set<string>,
+  selectedSections: Set<string>
+): string {
+  let body = "";
 
-  selTopics.forEach((topic, tIdx) => {
-    html += `<div class="print-page-break" ${tIdx === 0 ? 'style="break-after: auto;"' : ""}>`;
-    html += `<div class="print-section-header" style="color: #333;">${topic.number}. ${topic.title}</div>`;
+  if (mode === "topic") {
+    // ── BY TOPIC: Each selected topic as a "chapter" with its sections ──
+    const selTopics = topics.filter((t) => selectedTopics.has(t.id));
 
-    if (sectionsToPrint.has("notes")) {
-      html += `<div class="print-subsection-header">Notes</div>`;
-      topic.subtopics.forEach((sub) => {
-        html += `<div class="print-card"><strong>${sub.title}</strong>`;
-        sub.content.forEach((p) => {
-          html += `<p style="margin: 3px 0; font-size: 10pt;">${p}</p>`;
+    selTopics.forEach((topic, tIdx) => {
+      if (tIdx > 0) body += '<div class="pb"></div>';
+      body += `<div class="sh">${topic.number}. ${topic.title}</div>`;
+
+      if (selectedSections.has("notes") && topic.subtopics.length > 0) {
+        body += '<div class="ssh">Notes</div>';
+        topic.subtopics.forEach((sub) => {
+          body += `<div class="card"><strong>${sub.title}</strong>`;
+          sub.content.forEach((p) => { body += `<p style="margin:2px 0">${p}</p>`; });
+          if (sub.keyPoints?.length) {
+            body += '<p style="margin-top:4px"><strong>Key Points:</strong></p><ul>';
+            sub.keyPoints.forEach((kp) => { body += `<li>${kp}</li>`; });
+            body += '</ul>';
+          }
+          body += '</div>';
         });
-        if (sub.keyPoints?.length) {
-          html += `<p style="margin-top: 4px;"><strong>Key Points:</strong></p><ul>`;
-          sub.keyPoints.forEach((kp) => {
-            html += `<li style="font-size: 10pt;">${kp}</li>`;
-          });
-          html += `</ul>`;
-        }
-        html += `</div>`;
+      }
+
+      if (selectedSections.has("formulas") && topic.formulas.length > 0) {
+        body += '<div class="ssh">Formulas</div>';
+        topic.formulas.forEach((f) => {
+          body += `<div class="formula"><strong>${f.name}:</strong> ${f.formula}`;
+          if (f.units) body += ` <span class="badge">${f.units}</span>`;
+          if (f.theory) body += `<br><span style="font-family:Arial;font-size:9pt;color:#444">${f.theory}</span>`;
+          body += '</div>';
+        });
+      }
+
+      if (selectedSections.has("definitions") && topic.definitions.length > 0) {
+        body += '<div class="ssh">Definitions</div>';
+        topic.definitions.forEach((d) => {
+          body += `<div class="card"><strong>${d.term}:</strong> ${d.definition}</div>`;
+        });
+      }
+
+      if (selectedSections.has("exam-tips") && topic.examTips?.length) {
+        body += '<div class="ssh">Exam Tips</div>';
+        topic.examTips.forEach((tip) => { body += `<div class="tip">⚠ ${tip}</div>`; });
+      }
+    });
+  } else {
+    // ── STANDALONE: Print all of each selected section across all topics ──
+    if (selectedSections.has("formulas")) {
+      body += '<div class="sh">All Formulas</div>';
+      topics.forEach((topic) => {
+        if (topic.formulas.length === 0) return;
+        body += `<div class="ssh">§${topic.number} ${topic.title}</div>`;
+        topic.formulas.forEach((f) => {
+          body += `<div class="formula"><strong>${f.name}:</strong> ${f.formula}`;
+          if (f.units) body += ` <span class="badge">${f.units}</span>`;
+          body += '</div>';
+        });
       });
     }
 
-    if (sectionsToPrint.has("formulas")) {
-      html += `<div class="print-subsection-header">Formulas</div>`;
-      topic.formulas.forEach((f) => {
-        html += `<div class="print-formula"><strong>${f.name}:</strong> ${f.formula}`;
-        if (f.units) html += ` <span class="print-badge">${f.units}</span>`;
-        html += `</div>`;
+    if (selectedSections.has("definitions")) {
+      if (body.length > 0) body += '<div class="pb"></div>';
+      body += '<div class="sh">All Definitions</div>';
+      topics.forEach((topic) => {
+        if (topic.definitions.length === 0) return;
+        body += `<div class="ssh">§${topic.number} ${topic.title}</div>`;
+        topic.definitions.forEach((d) => {
+          body += `<div class="card"><strong>${d.term}:</strong> ${d.definition}</div>`;
+        });
       });
     }
 
-    if (sectionsToPrint.has("definitions")) {
-      html += `<div class="print-subsection-header">Definitions</div>`;
-      topic.definitions.forEach((d) => {
-        html += `<div class="print-card"><strong>${d.term}:</strong> ${d.definition}</div>`;
+    if (selectedSections.has("notes")) {
+      if (body.length > 0) body += '<div class="pb"></div>';
+      body += '<div class="sh">All Notes</div>';
+      topics.forEach((topic, tIdx) => {
+        if (topic.subtopics.length === 0) return;
+        if (tIdx > 0) body += '<div class="pb"></div>';
+        body += `<div class="sh">§${topic.number} ${topic.title}</div>`;
+        topic.subtopics.forEach((sub) => {
+          body += `<div class="card"><strong>${sub.title}</strong>`;
+          sub.content.forEach((p) => { body += `<p style="margin:2px 0">${p}</p>`; });
+          if (sub.keyPoints?.length) {
+            body += '<p style="margin-top:4px"><strong>Key Points:</strong></p><ul>';
+            sub.keyPoints.forEach((kp) => { body += `<li>${kp}</li>`; });
+            body += '</ul>';
+          }
+          body += '</div>';
+        });
       });
     }
+  }
 
-    if (sectionsToPrint.has("exam-tips") && topic.examTips?.length) {
-      html += `<div class="print-subsection-header">Exam Tips</div>`;
-      topic.examTips.forEach((tip) => {
-        html += `<div class="print-tip">⚠ ${tip}</div>`;
-      });
-    }
-
-    html += `</div>`;
-  });
-
-  if (sectionsToPrint.has("exam-traps")) {
-    html += `<div class="print-page-break"><div class="print-section-header" style="color: #d00;">Exam Traps to Avoid</div>`;
+  // ── Global sections (available in both modes) ──
+  if (selectedSections.has("exam-traps")) {
+    if (body.length > 0) body += '<div class="pb"></div>';
+    body += '<div class="sh" style="color:#c00">Exam Traps to Avoid</div>';
     examTrapsByCategory.forEach((cat) => {
-      html += `<div class="print-subsection-header">${cat.category}</div>`;
+      body += `<div class="ssh">${cat.category}</div>`;
       cat.traps.forEach((t) => {
-        html += `<div class="print-trap"><strong>Trap:</strong> ${t.trap}<br/><strong>Solution:</strong> ${t.solution}</div>`;
+        body += `<div class="trap"><strong>Trap:</strong> ${t.trap}<br><strong class="trap-solution">Solution:</strong> ${t.solution}</div>`;
       });
     });
-    html += `</div>`;
   }
 
-  if (sectionsToPrint.has("marking-scheme")) {
-    html += `<div class="print-page-break"><div class="print-section-header" style="color: #333;">Marking Scheme Analysis</div>`;
+  if (selectedSections.has("marking-scheme")) {
+    if (body.length > 0) body += '<div class="pb"></div>';
+    body += '<div class="sh">Marking Scheme Analysis</div>';
     markingSchemeAnalysis.forEach((ms) => {
-      html += `<div class="print-card"><strong>${ms.category}</strong><br/><em>${ms.description}</em><ol>`;
-      ms.points.forEach((p) => {
-        html += `<li style="font-size: 10pt; margin: 2px 0;">${p}</li>`;
-      });
-      html += `</ol></div>`;
+      body += `<div class="card"><strong>${ms.category}</strong><br><em style="font-size:9pt;color:#666">${ms.description}</em><ol style="margin-top:4px">`;
+      ms.points.forEach((p) => { body += `<li>${p}</li>`; });
+      body += '</ol></div>';
     });
-    html += `</div>`;
   }
 
-  return html;
+  if (selectedSections.has("exam-tips-global")) {
+    // Collect all exam tips across topics
+    const allTips = topics.flatMap((t) =>
+      (t.examTips || []).map((tip) => ({ tip, topicTitle: t.title, topicNum: t.number }))
+    );
+    if (allTips.length > 0) {
+      if (body.length > 0) body += '<div class="pb"></div>';
+      body += '<div class="sh">All Exam Tips</div>';
+      topics.forEach((topic) => {
+        if (!topic.examTips?.length) return;
+        body += `<div class="ssh">§${topic.num} ${topic.title}</div>`;
+        topic.examTips.forEach((tip) => { body += `<div class="tip">⚠ ${tip}</div>`; });
+      });
+    }
+  }
+
+  return body;
+}
+
+// Opens a new window with print content and triggers print
+function openPrintWindow(contentHtml: string) {
+  const printWin = window.open("", "_blank", "width=800,height=600");
+  if (!printWin) {
+    alert("Pop-up blocked! Please allow pop-ups for this site to use printing.");
+    return;
+  }
+  printWin.document.write(`<!DOCTYPE html><html><head><title>AS Physics 9702 — Print</title><style>${PRINT_CSS}</style></head><body><div class="ph">AS Level Physics 9702 — Revision Notes — Cambridge International</div>${contentHtml}</body></html>`);
+  printWin.document.close();
+  // Wait for content to render then print
+  printWin.onload = () => {
+    setTimeout(() => { printWin.print(); }, 300);
+  };
+  // Fallback if onload doesn't fire
+  setTimeout(() => { printWin.print(); }, 1500);
 }
 
 // ─── Print System ───
@@ -380,46 +481,69 @@ function PrintDialog({
   open: boolean;
   onClose: () => void;
 }) {
-  const [mode, setMode] = useState<"single" | "batch" | "custom">("custom");
+  const [mode, setMode] = useState<"topic" | "standalone">("topic");
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(
     new Set(topics.map((t) => t.id))
   );
-  const [selectedSections, setSelectedSections] = useState<Set<string>>(
-    new Set(["formulas", "definitions", "exam-tips"])
+
+  // Topic-mode sections
+  const [topicSections, setTopicSections] = useState<Set<string>>(
+    new Set(["formulas", "definitions"])
+  );
+  // Standalone sections
+  const [standaloneSections, setStandaloneSections] = useState<Set<string>>(
+    new Set(["formulas", "definitions"])
+  );
+  // Global sections (both modes)
+  const [globalSections, setGlobalSections] = useState<Set<string>>(
+    new Set(["exam-traps", "marking-scheme"])
   );
 
   const toggleTopic = (id: string) => {
     const next = new Set(selectedTopics);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    if (next.has(id)) next.delete(id); else next.add(id);
     setSelectedTopics(next);
   };
-
-  const toggleSection = (id: string) => {
-    const next = new Set(selectedSections);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelectedSections(next);
+  const toggle = (set: Set<string>, id: string) => {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
   };
 
   const selectAllTopics = () => setSelectedTopics(new Set(topics.map((t) => t.id)));
   const deselectAllTopics = () => setSelectedTopics(new Set());
-  const selectAllSections = () => setSelectedSections(new Set(["formulas", "definitions", "exam-tips", "exam-traps", "notes"]));
-  const deselectAllSections = () => setSelectedSections(new Set());
+
+  const topicSectionOptions = [
+    { id: "notes", label: "Notes", icon: BookOpen },
+    { id: "formulas", label: "Formulas", icon: Calculator },
+    { id: "definitions", label: "Definitions", icon: Brain },
+    { id: "exam-tips", label: "Exam Tips", icon: Lightbulb },
+  ];
+
+  const standaloneSectionOptions = [
+    { id: "formulas", label: "All Formulas", icon: Calculator },
+    { id: "definitions", label: "All Definitions", icon: Brain },
+    { id: "notes", label: "All Notes", icon: BookOpen },
+  ];
+
+  const globalSectionOptions = [
+    { id: "exam-traps", label: "Exam Traps", icon: AlertOctagon },
+    { id: "marking-scheme", label: "Marking Scheme", icon: FileText },
+  ];
+
+  const activeSections = mode === "topic" ? topicSections : standaloneSections;
 
   const handlePrint = useCallback(() => {
-    const printArea = document.getElementById("print-area");
-    if (!printArea) return;
-
-    const html = buildPrintHtml(selectedTopics, selectedSections);
-    printArea.innerHTML = `
-      <div class="print-header">AS Level Physics 9702 — Revision Notes — Cambridge International</div>
-      ${html}
-      <div class="print-page-number">Page -</div>
-    `;
+    const allSections = new Set([...activeSections, ...globalSections]);
+    const body = buildPrintHtml(mode, selectedTopics, allSections);
+    if (!body.trim()) return;
     onClose();
-    setTimeout(() => window.print(), 200);
-  }, [selectedTopics, selectedSections, onClose]);
+    setTimeout(() => openPrintWindow(body), 100);
+  }, [mode, selectedTopics, activeSections, globalSections, onClose]);
+
+  const canPrint =
+    (mode === "standalone" || selectedTopics.size > 0) &&
+    (activeSections.size > 0 || globalSections.size > 0);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -432,72 +556,88 @@ function PrintDialog({
           <DialogDescription>Choose what to print — optimized for A4 paper</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Print Mode Selection */}
+        <div className="space-y-5">
+          {/* Mode Toggle */}
           <div className="flex gap-2">
-            {(["single", "batch", "custom"] as const).map((m) => (
-              <Button
-                key={m}
-                variant={mode === m ? "default" : "outline"}
-                size="sm"
-                className="flex-1"
-                onClick={() => setMode(m)}
-              >
-                {m === "single" ? "Current Tab" : m === "batch" ? "Print All" : "Custom"}
-              </Button>
-            ))}
+            <Button
+              variant={mode === "topic" ? "default" : "outline"}
+              size="sm"
+              className="flex-1"
+              onClick={() => setMode("topic")}
+            >
+              <BookOpen className="h-3.5 w-3.5 mr-1.5" />
+              By Topic (Book)
+            </Button>
+            <Button
+              variant={mode === "standalone" ? "default" : "outline"}
+              size="sm"
+              className="flex-1"
+              onClick={() => setMode("standalone")}
+            >
+              <ListChecks className="h-3.5 w-3.5 mr-1.5" />
+              Standalone Sections
+            </Button>
           </div>
 
-          {/* Topics Selection (for single & custom) */}
-          {(mode === "single" || mode === "custom") && (
+          <div className="text-xs text-muted-foreground bg-muted/50 rounded-lg p-3">
+            {mode === "topic"
+              ? "Select topics to print like a book — each topic becomes a chapter with its own sections (notes, formulas, definitions, exam tips)."
+              : "Print entire sections independently — e.g. print ALL formulas across all topics at once, without topic-by-topic structure."}
+          </div>
+
+          {/* Topics (only in topic mode) */}
+          {mode === "topic" && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-sm">Topics</h4>
+                <h4 className="font-semibold text-sm">Topics (Chapters)</h4>
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={selectAllTopics}>All</Button>
                   <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={deselectAllTopics}>None</Button>
                 </div>
               </div>
-              <div className="max-h-48 overflow-y-auto rounded-md border p-2 space-y-1 custom-scrollbar">
-                {topics.map((t) => {
-                  const tc = getColorStyle(t.color);
-                  return (
-                    <label key={t.id} className="flex items-center gap-2 p-1 rounded hover:bg-muted/50 cursor-pointer">
-                      <Checkbox
-                        checked={selectedTopics.has(t.id)}
-                        onCheckedChange={() => toggleTopic(t.id)}
-                      />
-                      <span className="text-sm flex-1">{t.number}. {t.title}</span>
-                      <Badge variant="outline" className="text-xs">{t.formulas.length}F</Badge>
-                    </label>
-                  );
-                })}
+              <div className="max-h-44 overflow-y-auto rounded-md border p-2 space-y-1 custom-scrollbar">
+                {topics.map((t) => (
+                  <label key={t.id} className="flex items-center gap-2 p-1 rounded hover:bg-muted/50 cursor-pointer">
+                    <Checkbox checked={selectedTopics.has(t.id)} onCheckedChange={() => toggleTopic(t.id)} />
+                    <span className="text-sm flex-1 truncate">{t.number}. {t.title}</span>
+                    <Badge variant="outline" className="text-[10px] shrink-0">{t.formulas.length}F {t.definitions.length}D</Badge>
+                  </label>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Sections Selection */}
+          {/* Sections */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-sm">Sections to Include</h4>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={selectAllSections}>All</Button>
-                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={deselectAllSections}>None</Button>
-              </div>
-            </div>
+            <h4 className="font-semibold text-sm">
+              {mode === "topic" ? "Sections per Topic" : "Sections to Print"}
+            </h4>
             <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: "notes", label: "Notes", icon: BookOpen },
-                { id: "formulas", label: "Formulas", icon: Calculator },
-                { id: "definitions", label: "Definitions", icon: Brain },
-                { id: "exam-tips", label: "Exam Tips", icon: Lightbulb },
-                { id: "exam-traps", label: "Exam Traps", icon: AlertOctagon },
-                { id: "marking-scheme", label: "Marking Scheme", icon: FileText },
-              ].map((s) => (
+              {(mode === "topic" ? topicSectionOptions : standaloneSectionOptions).map((s) => (
                 <label key={s.id} className="flex items-center gap-2 p-2 rounded-md border cursor-pointer hover:bg-muted/50">
                   <Checkbox
-                    checked={selectedSections.has(s.id)}
-                    onCheckedChange={() => toggleSection(s.id)}
+                    checked={activeSections.has(s.id)}
+                    onCheckedChange={() => {
+                      if (mode === "topic") setTopicSections(toggle(topicSections, s.id));
+                      else setStandaloneSections(toggle(standaloneSections, s.id));
+                    }}
+                  />
+                  <s.icon className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-sm">{s.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Global Sections (always shown) */}
+          <div className="space-y-2">
+            <h4 className="font-semibold text-sm">Additional Sections</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {globalSectionOptions.map((s) => (
+                <label key={s.id} className="flex items-center gap-2 p-2 rounded-md border cursor-pointer hover:bg-muted/50">
+                  <Checkbox
+                    checked={globalSections.has(s.id)}
+                    onCheckedChange={() => setGlobalSections(toggle(globalSections, s.id))}
                   />
                   <s.icon className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="text-sm">{s.label}</span>
@@ -511,9 +651,11 @@ function PrintDialog({
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <Button onClick={handlePrint} disabled={selectedTopics.size === 0 && mode !== "batch"}>
+          <Button onClick={handlePrint} disabled={!canPrint}>
             <Printer className="h-4 w-4 mr-2" />
-            Print ({selectedTopics.size} topics, {selectedSections.size} sections)
+            {mode === "topic"
+              ? `Print ${selectedTopics.size} topic${selectedTopics.size !== 1 ? "s" : ""}`
+              : `Print ${activeSections.size} section${activeSections.size !== 1 ? "s" : ""}`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1575,34 +1717,6 @@ export default function PhysicsRevisionPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  // Quick print: prints the current tab section
-  const handleQuickPrint = useCallback((sectionType: string) => {
-    const printArea = document.getElementById("print-area");
-    if (!printArea) return;
-
-    const sectionMap: Record<string, Set<string>> = {
-      "topics": new Set(topics.map((t) => t.id)),
-      "formulas": new Set(["formulas"]),
-      "definitions": new Set(["definitions"]),
-      "exam-traps": new Set(["exam-traps"]),
-      "marking-scheme": new Set(["marking-scheme"]),
-      "reference": new Set(["notes"]),
-    };
-
-    const html = buildPrintHtml(
-      sectionType === "reference" || sectionType === "exam-traps" || sectionType === "marking-scheme"
-        ? new Set(topics.map((t) => t.id))
-        : (sectionMap[sectionType] || new Set()),
-      new Set([sectionType])
-    );
-
-    printArea.innerHTML = `
-      <div class="print-header">AS Level Physics 9702 — ${sectionType.charAt(0).toUpperCase() + sectionType.slice(1)} — Cambridge International</div>
-      ${html}
-    `;
-    setTimeout(() => window.print(), 100);
-  }, []);
-
   useEffect(() => {
     if (navigateToTopic) {
       const timer = setTimeout(() => setNavigateToTopic(undefined), 100);
@@ -1622,10 +1736,7 @@ export default function PhysicsRevisionPage() {
   ];
 
   return (
-    <div className="screen-wrapper min-h-screen flex flex-col bg-background">
-      {/* Hidden Print Area */}
-      <div id="print-area" className="print-content" style={{ display: "none" }} />
-
+    <div className="min-h-screen flex flex-col bg-background">
       {/* Fixed Print Button */}
       <button
         onClick={() => setPrintDialogOpen(true)}
