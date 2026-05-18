@@ -226,3 +226,25 @@ Stage Summary:
 - Standalone mode allows printing formulas/definitions independently without topic selection
 - All print CSS is self-contained in the new window (no conflicts)
 - Lint clean, page serving at 200
+---
+Task ID: 1
+Agent: Main Agent
+Task: Replace videos with 20 curated video tutorials, fix printing, fix bug
+
+Work Log:
+- Replaced all previous videos in `videoTutorialsByTopic` (page.tsx) with 20 curated videos from the user's guide
+- Added new "general" category for crash courses and exam strategy videos (4 videos: Complete AS Physics in 3 Hours, MCQ Walkthrough, Paper 22 Solved Walkthrough, Oct/Nov Variant Review)
+- Updated `VideoTutorialsSection` component to support "general" category with special badge (★) and filtering
+- Fixed `topic.num` bug on line 450 (should be `topic.number`) which caused undefined in print output for exam-tips-global section
+- Rewrote `openPrintWindow` function to fix grey rectangle printing issue:
+  - Method 1: Blob URL + new window approach (avoids document.write timing issues)
+  - Method 2: Hidden iframe fallback (avoids popup blockers entirely)
+  - Both methods wait 800ms for content rendering before triggering print
+  - Cleanup handles URL revocation and iframe removal after printing
+- Verified all changes compile cleanly (bun run lint passes, dev server returns 200)
+
+Stage Summary:
+- 20 videos organized: 4 general, 16 topic-specific across 10 topics
+- Video UI now shows "★ General" filter badge alongside topic badges
+- Printing should now work correctly with Blob URL approach
+- Fixed exam-tips-global print section outputting undefined topic numbers

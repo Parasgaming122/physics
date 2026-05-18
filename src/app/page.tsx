@@ -224,52 +224,47 @@ const markingSchemeAnalysis: MarkingSchemeAnalysis[] = [
 ];
 
 const videoTutorialsByTopic: Record<string, VideoTutorial[]> = {
+  "general": [
+    { title: "Complete AS Physics in 3 Hours", url: "https://www.youtube.com/watch?v=7XzQylTK6xo", channel: "Exam Crash Course", description: "A complete, exam-focused crash course summarizing all major AS Level units with visual overviews of Kinematics, Waves, and Electricity alongside exam-style question practice." },
+    { title: "Specimen Paper 1 MCQ Walkthrough", url: "https://youtube.com", channel: "Exam Strategy", description: "Step-by-step methods to approach tricky multiple-choice questions, eliminate false options, and calculate units quickly." },
+    { title: "AS Level Physics 9702 Paper 22 Solved Walkthrough", url: "https://youtube.com", channel: "Exam Strategy", description: "Step-by-step working of a complete Paper 2 variant — showing exactly how to write calculations, state laws, and structure explanations to satisfy examiner marking schemes." },
+    { title: "October/November Variant Long-Question Review", url: "https://youtube.com", channel: "Exam Strategy", description: "Comprehensive review of an Autumn exam paper variant — breaking down long written questions on superposition, interference, and electric fields using diagram color-coding." },
+  ],
   "physical-quantities": [
-    { title: "AS Physics: Physical Quantities & Units Complete Revision", url: "https://www.youtube.com/watch?v=pHfMqyPg0Sw", channel: "Physics Online", description: "Complete coverage of SI units, prefixes, scalars vs vectors, and error analysis", duration: "28:15" },
-    { title: "Uncertainties & Errors Explained", url: "https://www.youtube.com/watch?v=Xol3CVTVRxA", channel: "Science Shorts", description: "Systematic vs random errors, combining uncertainties, significant figures", duration: "15:42" },
-    { title: "A Level Physics: Prefixes & Units", url: "https://www.youtube.com/watch?v=8oqYgJm_nTc", channel: "Primrose Kitten", description: "SI base units, derived units, converting between prefixes", duration: "12:08" },
+    { title: "Unit 1 — Physical Quantities and Units", url: "https://youtube.com", channel: "Pla Academy", description: "In-depth foundational video on SI base units and estimation — checking equation homogeneity using base units, calculating scalar/vector components, and visual vector resolution triangles." },
   ],
   "kinematics": [
-    { title: "SUVAT Equations: Everything You Need to Know", url: "https://www.youtube.com/watch?v=zuG1YcGdHvM", channel: "Physics Online", description: "All 5 SUVAT equations with worked examples for every exam scenario", duration: "22:30" },
-    { title: "Projectile Motion Masterclass", url: "https://www.youtube.com/watch?v=Mne_1CSaVbQ", channel: "Science Shorts", description: "Horizontal & vertical components, finding range, max height, time of flight", duration: "18:55" },
-    { title: "Motion Graphs Explained", url: "https://www.youtube.com/watch?v=4sM_JBNv4Zs", channel: "Cognito", description: "s-t, v-t, and a-t graphs with gradients and areas clearly explained", duration: "12:20" },
+    { title: "Unit 2 — Kinematics Core Concepts", url: "https://youtube.com", channel: "Pla Academy", description: "Highly graphical lesson explaining how objects move in a straight line — interpreting gradients and areas under displacement-time and velocity-time graphs." },
+    { title: "Kinematics Lesson 4 — Projectile Motion", url: "https://www.youtube.com/watch?v=PM6wtbGHIa0", channel: "Pla Academy", description: "Specialized concept lesson breaking down 2D parabolic motion under gravity — separating horizontal motion (constant velocity) from vertical motion (constant acceleration) with clear vector diagrams." },
   ],
   "dynamics": [
-    { title: "Newton's Laws of Motion - AS Physics", url: "https://www.youtube.com/watch?v=H3CyoOZV5gI", channel: "Physics Online", description: "All three laws with real-world examples and exam questions", duration: "25:10" },
-    { title: "Momentum & Collisions Complete Guide", url: "https://www.youtube.com/watch?v=NnK9YUCcGJA", channel: "Science Shorts", description: "Conservation of momentum, elastic vs inelastic collisions, impulse", duration: "20:00" },
-    { title: "F=ma & Connected Particles", url: "https://www.youtube.com/watch?v=aIghBwM9S2I", channel: "DrPhysicsA", description: "Newton's Second Law applied to lifts, pulleys, and connected objects", duration: "19:45" },
+    { title: "Unit 3 — Dynamics & Newton's Laws", url: "https://youtube.com", channel: "Pla Academy", description: "Comprehensive look at mass, weight, momentum, and forces — applying Newton's three laws of motion and visually mapping momentum conservation during elastic and inelastic collisions." },
   ],
   "forces": [
-    { title: "Moments & Equilibrium", url: "https://www.youtube.com/watch?v=fT1nAUkNB6k", channel: "Physics Online", description: "Principle of moments, couples, centre of gravity, equilibrium conditions", duration: "19:30" },
-    { title: "Density & Pressure in Fluids", url: "https://www.youtube.com/watch?v=3RXGpBnMw8I", channel: "Cognito", description: "Hydrostatic pressure, upthrust, Archimedes' principle, hydraulic systems", duration: "14:15" },
-    ],
+    { title: "Unit 4 — Forces, Density, and Pressure", url: "https://youtube.com", channel: "Pla Academy", description: "Covers turning effects, centre of gravity, and fluid dynamics — visualizing the principle of moments, upthrust derivation, and resolving coplanar force triangles in equilibrium." },
+    { title: "Focus Session — Forces, Density & Pressure Revision", url: "https://youtube.com", channel: "Physics with Talha", description: "Long-form masterclass breaking down structural problems on fluid dynamics — solving complex past-paper problems involving torque, couples, upthrust, and pressure variation." },
+  ],
   "work-energy": [
-    { title: "Work, Energy & Power Complete Revision", url: "https://www.youtube.com/watch?v=7K2M_qSMB-o", channel: "Physics Online", description: "W = Fs, KE, GPE, conservation of energy, efficiency, P = Fv", duration: "24:45" },
-    { title: "Hooke's Law & Elastic Energy", url: "https://www.youtube.com/watch?v=ph3cGCYjNUE", channel: "Science Shorts", description: "F = kx, EPE = ½kx², force-extension graphs, energy stored", duration: "16:30" },
+    { title: "Unit 5 — Work, Energy, and Power", url: "https://youtube.com", channel: "Pla Academy", description: "Breaks down mechanical energy transfer and system efficiencies — graphical analysis of work done by variable force, deriving kinetic energy and gravitational potential energy." },
+    { title: "Focus Session — Work, Energy, Power & Solid Deformation", url: "https://youtube.com", channel: "Physics with Talha", description: "Comprehensive compilation on energy conservation and material mechanics — solving multi-part questions where kinetic energy transfers into elastic potential energy within strained wires." },
   ],
   "deformation": [
-    { title: "Stress, Strain & Young's Modulus", url: "https://www.youtube.com/watch?v=G2c0zlirf_w", channel: "Physics Online", description: "Definitions, calculations, experiment to determine Young's modulus", duration: "21:00" },
-    { title: "Force-Extension & Stress-Strain Graphs", url: "https://www.youtube.com/watch?v=dQRGbk_MpEE", channel: "Cognito", description: "Limit of proportionality, elastic limit, UTS, brittle vs ductile materials", duration: "17:20" },
+    { title: "Unit 6 — Deformation of Solids", url: "https://youtube.com", channel: "Pla Academy", description: "Visual deep-dive into mechanical properties of materials under load — Hooke's Law, stress, strain, Young's Modulus calculations, and shading elastic vs. plastic regions on force-extension graphs." },
   ],
   "waves": [
-    { title: "Waves Complete Revision - AS Physics", url: "https://www.youtube.com/watch?v=xETQlcMF3oQ", channel: "Physics Online", description: "v = fλ, transverse vs longitudinal, EM spectrum, amplitude & frequency", duration: "26:30" },
-    { title: "The Doppler Effect & Polarization", url: "https://www.youtube.com/watch?v=8MX_3WTMR6o", channel: "Science Shorts", description: "Doppler formula, Malus's law, evidence for transverse waves", duration: "18:00" },
+    { title: "Unit 7 — Waves & Progressive Wave Properties", url: "https://youtube.com", channel: "Pla Academy", description: "Introduction to transverse, longitudinal, and electromagnetic waves — visually defining amplitude, period, frequency, phase difference, and cathode-ray oscilloscope representation." },
+    { title: "Two Graphs of Particle Displacement in Waves", url: "https://youtube.com", channel: "ETphysics", description: "Highly rated short visual guide targeting a common point of confusion — the visual and mathematical distinction between a displacement-distance graph and a displacement-time graph." },
+    { title: "Labelling Wave Graphs with Past Paper Practice", url: "https://youtube.com", channel: "ETphysics", description: "Practical walk-through of wave parameters in Paper 1 and Paper 2 questions — identifying nodes, antinodes, wavelengths, and calculating wave speed from given test diagrams." },
   ],
   "superposition": [
-    { title: "Superposition & Interference", url: "https://www.youtube.com/watch?v=rUDsLz9jKC8", channel: "Physics Online", description: "Standing waves, diffraction, two-source interference, path difference", duration: "28:00" },
-    { title: "Diffraction Gratings & Young's Slits", url: "https://www.youtube.com/watch?v=oViYJbLGEws", channel: "Cognito", description: "d sin θ = nλ, fringe spacing, maximum orders, coherence", duration: "15:45" },
+    { title: "Kinetic Energy Oscillation Graphs", url: "https://youtube.com", channel: "ETphysics", description: "High-level conceptual graphical visualization for energy transitions — plotting and analyzing how kinetic energy changes over time and displacement during wave propagation." },
   ],
-  "electricity": [
-    { title: "Current, EMF & Internal Resistance", url: "https://www.youtube.com/watch?v=V746K8nOcSs", channel: "Physics Online", description: "I = Q/t, V = W/Q, EMF vs p.d., Kirchhoff's laws, resistivity", duration: "23:30" },
-    { title: "DC Circuits Complete Guide", url: "https://www.youtube.com/watch?v=JR1tHdL0vzE", channel: "Science Shorts", description: "Series & parallel, potential dividers, sensor circuits, I-V characteristics", duration: "20:15" },
+  "dc-circuits": [
+    { title: "Potential Dividers & Sensors", url: "https://www.youtube.com/watch?v=u8msiYSCk1c", channel: "Circuit Specialist", description: "Focuses on current electricity circuits, a notoriously challenging topic — circuit diagrams explaining how LDRs and Thermistors control output voltage in sensing circuits." },
   ],
   "particle-physics": [
-    { title: "Particle Physics - AS Level Complete", url: "https://www.youtube.com/watch?v=Ao3lSD7qYbc", channel: "Physics Online", description: "Fundamental particles, quarks, leptons, conservation laws, Feynman diagrams", duration: "27:00" },
-    { title: "Photoelectric Effect & Energy Levels", url: "https://www.youtube.com/watch?v=GR1t8bm_cXY", channel: "Cognito", description: "hf = φ + KE_max, discrete energy levels, emission & absorption spectra", duration: "19:30" },
-  ],
-  "nuclear-physics": [
-    { title: "Nuclear Physics - Radioactive Decay Complete", url: "https://www.youtube.com/watch?v=cSq61dkqqPU", channel: "Physics Online", description: "Activity, decay constant, half-life, exponential decay, nuclear equations", duration: "25:00" },
-    { title: "Nuclear Fission, Fusion & Binding Energy", url: "https://www.youtube.com/watch?v=0r4WpJnFWA0", channel: "Science Shorts", description: "Mass defect, E = Δmc², binding energy per nucleon, fission vs fusion", duration: "18:30" },
+    { title: "Particle Physics — Plum Pudding to Quarks", url: "https://www.youtube.com/watch?v=VpX4QAtZd5E", channel: "Pla Academy", description: "Covers the structure of the atom and the standard model of matter — visually mapping the alpha-particle scattering experiment, identifying Quarks, Leptons, Hadrons, and evaluating Beta decay equations." },
+    { title: "Quantum Physics Lesson 1 — Photoelectric Effect", url: "https://www.youtube.com/watch?v=7WMuD1Q2ask", channel: "Quantum Physics", description: "Transition lesson from classical mechanics to quantum phenomena — interactive diagrams of photon packets, work function equations, threshold frequency, and the gold-leaf electroscope experiment." },
   ],
 };
 
@@ -447,7 +442,7 @@ function buildPrintHtml(
       body += '<div class="sh">All Exam Tips</div>';
       topics.forEach((topic) => {
         if (!topic.examTips?.length) return;
-        body += `<div class="ssh">§${topic.num} ${topic.title}</div>`;
+        body += `<div class="ssh">§${topic.number} ${topic.title}</div>`;
         topic.examTips.forEach((tip) => { body += `<div class="tip">⚠ ${tip}</div>`; });
       });
     }
@@ -456,21 +451,43 @@ function buildPrintHtml(
   return body;
 }
 
-// Opens a new window with print content and triggers print
+// Opens a hidden iframe and triggers print (avoids popup blockers)
 function openPrintWindow(contentHtml: string) {
-  const printWin = window.open("", "_blank", "width=800,height=600");
-  if (!printWin) {
-    alert("Pop-up blocked! Please allow pop-ups for this site to use printing.");
-    return;
+  const fullHtml = `<!DOCTYPE html><html><head><title>AS Physics 9702 — Print</title><style>${PRINT_CSS}</style></head><body><div class="ph">AS Level Physics 9702 — Revision Notes — Cambridge International</div>${contentHtml}</body></html>`;
+
+  // Method 1: Blob URL in new window (most reliable for printing)
+  try {
+    const blob = new Blob([fullHtml], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const printWin = window.open(url, "_blank");
+    if (printWin) {
+      printWin.addEventListener("afterprint", () => {
+        URL.revokeObjectURL(url);
+        printWin.close();
+      });
+      // Give the browser time to render content before printing
+      setTimeout(() => { printWin.print(); }, 800);
+      return;
+    }
+  } catch (e) {
+    // Fallback to iframe method
   }
-  printWin.document.write(`<!DOCTYPE html><html><head><title>AS Physics 9702 — Print</title><style>${PRINT_CSS}</style></head><body><div class="ph">AS Level Physics 9702 — Revision Notes — Cambridge International</div>${contentHtml}</body></html>`);
-  printWin.document.close();
-  // Wait for content to render then print
-  printWin.onload = () => {
-    setTimeout(() => { printWin.print(); }, 300);
-  };
-  // Fallback if onload doesn't fire
-  setTimeout(() => { printWin.print(); }, 1500);
+
+  // Method 2: Hidden iframe fallback
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(iframe);
+  const doc = iframe.contentDocument || iframe.contentWindow?.document;
+  if (doc) {
+    doc.open();
+    doc.write(fullHtml);
+    doc.close();
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => document.body.removeChild(iframe), 2000);
+    }, 800);
+  }
 }
 
 // ─── Print System ───
@@ -1445,10 +1462,15 @@ function VideoTutorialsSection() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const allVideos = useMemo(() => {
-    return topics.flatMap((topic) => {
+    const topicVideos = topics.flatMap((topic) => {
       const vids = videoTutorialsByTopic[topic.id] || [];
       return vids.map((v) => ({ ...v, topicId: topic.id, topicTitle: topic.title, topicNumber: topic.number, topicColor: topic.color }));
     });
+    // Include "general" category videos (crash courses, exam strategy)
+    const generalVids = (videoTutorialsByTopic["general"] || []).map((v) => ({
+      ...v, topicId: "general", topicTitle: "General & Exam Strategy", topicNumber: 0, topicColor: "emerald"
+    }));
+    return [...generalVids, ...topicVideos];
   }, []);
 
   const filteredVideos = useMemo(() => {
@@ -1473,6 +1495,9 @@ function VideoTutorialsSection() {
       <div className="flex gap-2 overflow-x-auto pb-1 no-print">
         <Badge variant={selectedTopic === "all" ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic("all")}>
           All ({allVideos.length})
+        </Badge>
+        <Badge variant={selectedTopic === "general" ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic("general")}>
+          ★ General ({(videoTutorialsByTopic["general"] || []).length})
         </Badge>
         {topics.map((t) => {
           const count = (videoTutorialsByTopic[t.id] || []).length;
@@ -1504,7 +1529,7 @@ function VideoTutorialsSection() {
               </div>
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="secondary" className="text-[10px]">§{video.topicNumber}</Badge>
+                  <Badge variant="secondary" className="text-[10px]">{video.topicId === "general" ? "★" : `§${video.topicNumber}`}</Badge>
                   <span className="text-xs text-muted-foreground">{video.channel}</span>
                   {video.duration && <Badge variant="outline" className="text-[10px] ml-auto">{video.duration}</Badge>}
                 </div>
