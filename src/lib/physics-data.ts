@@ -1,528 +1,613 @@
-// AS Level Physics 9702 - Complete Revision Data
+// AS Level Physics 9702 - Complete Revision Data (Expanded)
 
 export interface Formula {
   name: string;
   formula: string;
   units?: string;
   notes?: string;
+  theory?: string;
+  example?: string;
+  whenToUse?: string[];
+  commonMistakes?: string[];
 }
 
-export interface Definition {
-  term: string;
-  definition: string;
-}
+export interface Definition { term: string; definition: string; }
 
-export interface SubTopic {
-  title: string;
-  content: string[];
-  keyPoints?: string[];
-}
+export interface SubTopic { title: string; content: string[]; keyPoints?: string[]; }
+
+export interface ExamTrap { trap: string; solution: string; }
+
+export interface VideoTutorial { title: string; url: string; channel: string; description?: string; }
 
 export interface Topic {
   id: string;
   number: number;
   title: string;
+  syllabusRef: string;
   icon: string;
   color: string;
   subtopics: SubTopic[];
   formulas: Formula[];
   definitions: Definition[];
   examTips?: string[];
+  examTraps?: ExamTrap[];
+  videos?: VideoTutorial[];
 }
 
-export interface ExamTip {
-  category: string;
-  tips: string[];
-}
+export interface ExamTip { category: string; tips: string[]; }
 
 export const topics: Topic[] = [
   {
-    id: "physical-quantities",
-    number: 1,
-    title: "Physical Quantities & Units",
-    icon: "Ruler",
-    color: "emerald",
+    id: "physical-quantities", number: 1,
+    title: "Physical Quantities and Units",
+    syllabusRef: "AS 9702 §1", icon: "Ruler", color: "emerald",
     subtopics: [
-      {
-        title: "Base Quantities & SI Units",
-        content: [
-          "There are 7 base quantities in the SI system: mass (kg), length (m), time (s), electric current (A), thermodynamic temperature (K), amount of substance (mol), luminous intensity (cd).",
-          "All other physical quantities are derived from these base quantities.",
-          "A base quantity is one that cannot be expressed in terms of other physical quantities.",
-          "A derived quantity is one that can be expressed as a combination of base quantities."
-        ],
-        keyPoints: [
-          "Know ALL 7 base quantities and their units",
-          "Derived units can be expressed in terms of base units (e.g., N = kg·m·s⁻²)",
-          "Prefixes: T(10¹²), G(10⁹), M(10⁶), k(10³), m(10⁻³), μ(10⁻⁶), n(10⁻⁹), p(10⁻¹²)"
-        ]
-      },
-      {
-        title: "Homogeneity of Equations",
-        content: [
-          "The homogeneity of physical equations means that the units on both sides of an equation must be the same.",
-          "This is used to check whether an equation could be correct (though it cannot prove correctness).",
-          "Example: v = u + at → m/s = m/s + (m/s²)(s) = m/s ✓",
-          "Dimensional analysis uses base dimensions [M], [L], [T], [I], [Θ], [N], [J] to check equations."
-        ],
-        keyPoints: [
-          "Always check dimensional consistency in derived equations",
-          "Cannot check numerical constants (they are dimensionless)",
-          "Use [M][L][T] notation for dimensional analysis"
-        ]
-      },
-      {
-        title: "Errors & Uncertainties",
-        content: [
-          "Systematic errors affect ALL readings by the same amount (e.g., zero error on a meter). They shift all values in one direction.",
-          "Random errors cause readings to be scattered about the true value. They can be reduced by taking repeats and calculating a mean.",
-          "Absolute uncertainty: the actual uncertainty with units (e.g., ±0.2 cm).",
-          "Fractional/Percentage uncertainty: (uncertainty / measured value) × 100%.",
-          "When multiplying/dividing quantities, ADD percentage uncertainties.",
-          "When adding/subtracting quantities, ADD absolute uncertainties."
-        ],
-        keyPoints: [
-          "Systematic ≠ Random - know the difference!",
-          "For y = x², % uncertainty in y = 2 × % uncertainty in x",
-          "For y = xⁿ, % uncertainty in y = n × % uncertainty in x",
-          "Always quote final answer to same SF as the uncertainty",
-          "Uncertainty in gradient: draw worst-fit lines, find Δm/m"
-        ]
-      }
+      { title: "Base Quantities & SI Units", content: [
+        "There are 7 base quantities in the SI system: mass (kg), length (m), time (s), electric current (A), thermodynamic temperature (K), amount of substance (mol), luminous intensity (cd).",
+        "All other physical quantities are derived from these base quantities.",
+        "A base quantity is one that cannot be expressed in terms of other physical quantities.",
+        "A derived quantity is one that can be expressed as a combination of base quantities.",
+        "The mole is the amount of substance containing the same number of particles as there are atoms in 0.012 kg of carbon-12.",
+        "The candela is the luminous intensity in a given direction of a source emitting monochromatic radiation of frequency 540 × 10¹² Hz.",
+      ], keyPoints: [
+        "Know ALL 7 base quantities and their units",
+        "Derived units can be expressed in terms of base units (e.g., N = kg·m·s⁻²)",
+        "Prefixes: T(10¹²), G(10⁹), M(10⁶), k(10³), m(10⁻³), μ(10⁻⁶), n(10⁻⁹), p(10⁻¹²)",
+      ]},
+      { title: "Homogeneity of Equations", content: [
+        "The homogeneity of physical equations means that the units on both sides of an equation must be the same.",
+        "This is used to check whether an equation could be correct (though it cannot prove correctness).",
+        "Example: v = u + at → m/s = m/s + (m/s²)(s) = m/s ✓",
+        "Dimensional analysis uses base dimensions [M], [L], [T], [I], [Θ], [N], [J] to check equations.",
+        "Dimensional analysis CANNOT determine numerical constants (they are dimensionless).",
+      ], keyPoints: [
+        "Always check dimensional consistency in derived equations",
+        "Cannot check numerical constants (they are dimensionless)",
+        "Use [M][L][T] notation for dimensional analysis",
+      ]},
+      { title: "Errors & Uncertainties", content: [
+        "Systematic errors affect ALL readings by the same amount (e.g., zero error on a meter). They shift all values in one direction.",
+        "Random errors cause readings to be scattered about the true value. They can be reduced by taking repeats and calculating a mean.",
+        "Absolute uncertainty: the actual uncertainty with units (e.g., ±0.2 cm).",
+        "Fractional/Percentage uncertainty: (uncertainty / measured value) × 100%.",
+        "When multiplying/dividing quantities, ADD percentage uncertainties.",
+        "When adding/subtracting quantities, ADD absolute uncertainties.",
+        "For y = x², % uncertainty in y = 2 × % uncertainty in x.",
+        "For y = xⁿ, % uncertainty in y = n × % uncertainty in x.",
+        "Uncertainty in gradient: draw worst-fit lines, find Δm/m.",
+        "Uncertainty in y-intercept: find the range of y-intercept values from the worst-fit lines.",
+      ], keyPoints: [
+        "Systematic ≠ Random — know the difference!",
+        "For y = xⁿ, % uncertainty in y = n × % uncertainty in x",
+        "Always quote final answer to same SF as the uncertainty",
+        "Uncertainty in gradient: draw worst-fit lines, find Δm/m",
+      ]},
+      { title: "Scalars and Vectors", content: [
+        "A scalar quantity has magnitude only. Examples: distance, speed, mass, energy, temperature, time, work, power.",
+        "A vector quantity has both magnitude and direction. Examples: displacement, velocity, acceleration, force, weight, momentum, electric field.",
+        "Vectors can be added using the triangle rule or by resolving into perpendicular components.",
+        "The resultant of two perpendicular vectors: R² = A² + B², tan θ = B/A.",
+      ], keyPoints: [
+        "Know at least 5 scalar and 5 vector examples",
+        "Vectors can be added graphically (triangle/parallelogram rule)",
+        "Resolve vectors into perpendicular components for calculations",
+      ]},
     ],
     formulas: [
-      { name: "Percentage Uncertainty", formula: "(Δx / x) × 100%", notes: "For single measurements" },
-      { name: "Combined Uncertainty (Addition)", formula: "Δz = Δx + Δy", notes: "When z = x + y or z = x - y" },
-      { name: "Combined Uncertainty (Multiplication)", formula: "Δz/z = Δx/x + Δy/y", notes: "When z = x × y or z = x/y" },
-      { name: "Power Rule Uncertainty", formula: "Δz/z = n × (Δx/x)", notes: "When z = xⁿ" }
+      { name: "Percentage Uncertainty", formula: "(Δx / x) × 100%", notes: "For single measurements",
+        theory: "The percentage uncertainty expresses the uncertainty as a fraction of the measured value. It is useful for combining uncertainties when multiplying or dividing quantities.",
+        example: "A length is measured as 15.2 ± 0.2 cm. Percentage uncertainty = (0.2/15.2) × 100% = 1.32%",
+        whenToUse: ["Calculating uncertainty of a single measurement", "Combining uncertainties when multiplying/dividing"],
+        commonMistakes: ["Using absolute uncertainty instead of percentage when multiplying quantities", "Forgetting to express as a percentage"] },
+      { name: "Combined Uncertainty (Addition)", formula: "Δz = Δx + Δy", notes: "When z = x + y or z = x - y",
+        theory: "When adding or subtracting quantities, the absolute uncertainties add. The worst case is when both errors are in the same direction.",
+        example: "z = a + b where a = 5.0 ± 0.1 cm and b = 3.0 ± 0.1 cm. z = 8.0 ± 0.2 cm",
+        whenToUse: ["Adding or subtracting measured quantities", "Calculating uncertainty in perimeter"],
+        commonMistakes: ["Using percentage uncertainties instead of absolute for addition", "Subtracting absolute uncertainties (always ADD them)"] },
+      { name: "Combined Uncertainty (Multiplication)", formula: "Δz/z = Δx/x + Δy/y", notes: "When z = x × y or z = x/y",
+        theory: "When multiplying or dividing, the PERCENTAGE (or fractional) uncertainties add together. This is because relative errors combine in quadrature approximately.",
+        example: "Area = l × w = 5.0 × 3.0 = 15.0 cm². If l has 2% uncertainty and w has 3%, Area uncertainty = 2% + 3% = 5%.",
+        whenToUse: ["Multiplying measured quantities (e.g., area, volume)", "Dividing measured quantities (e.g., density)"],
+        commonMistakes: ["Adding absolute uncertainties instead of percentage for multiplication", "Forgetting that z = x/y also uses percentage addition"] },
+      { name: "Power Rule Uncertainty", formula: "Δz/z = n × (Δx/x)", notes: "When z = xⁿ",
+        theory: "When raising a quantity to a power, the percentage uncertainty is multiplied by the power. E.g., for area (x²), the uncertainty doubles.",
+        example: "r = 5.0 ± 0.1 cm (2% uncertainty). Area = πr², so % uncertainty in area = 2 × 2% = 4%.",
+        whenToUse: ["Calculating volume from radius (r³)", "Calculating area from length (l²)", "Any quantity raised to a power"],
+        commonMistakes: ["Forgetting the power factor n", "Using the wrong power (e.g., using 2 for volume instead of 3)"] },
+      { name: "Vector Magnitude", formula: "R = √(A² + B²)", units: "same as A and B",
+        theory: "The resultant magnitude of two perpendicular vectors A and B, found using Pythagoras' theorem.",
+        example: "A force of 3N acts east and a force of 4N acts north. R = √(3² + 4²) = √25 = 5.0 N",
+        whenToUse: ["Finding resultant of two perpendicular vectors", "Resolving velocity into components and back"],
+        commonMistakes: ["Using this for non-perpendicular vectors (need cosine rule instead)", "Forgetting to find the direction angle"] },
     ],
     definitions: [
-      { term: "Systematic Error", definition: "An error that affects all readings by the same amount, caused by a flaw in the experimental setup or instrument." },
-      { term: "Random Error", definition: "An error that causes readings to be scattered about the true value, unpredictable and varying in magnitude and direction." },
-      { term: "Precision", definition: "The degree to which repeated measurements under unchanged conditions show the same results (small random error)." },
-      { term: "Accuracy", definition: "How close a measured value is to the true value (small systematic error)." },
-      { term: "Uncertainty", definition: "The range within which the true value is likely to lie, estimated from the spread of repeated readings." },
-      { term: "Scalar Quantity", definition: "A physical quantity that has magnitude only." },
-      { term: "Vector Quantity", definition: "A physical quantity that has both magnitude and direction." }
+      { term: "Systematic Error", definition: "An error that affects all readings by the same amount, caused by a flaw in the experimental setup or instrument. It shifts all values in one direction." },
+      { term: "Random Error", definition: "An error that causes readings to be scattered about the true value, unpredictable and varying in magnitude and direction. Can be reduced by repeats." },
+      { term: "Precision", definition: "The degree to which repeated measurements under unchanged conditions show the same results. Small random error indicates high precision." },
+      { term: "Accuracy", definition: "How close a measured value is to the true value. Small systematic error indicates high accuracy." },
+      { term: "Uncertainty", definition: "The range within which the true value is likely to lie, estimated from the spread of repeated readings or from the instrument's resolution." },
+      { term: "Scalar Quantity", definition: "A physical quantity that has magnitude only. Examples: mass, distance, speed, energy, temperature." },
+      { term: "Vector Quantity", definition: "A physical quantity that has both magnitude and direction. Examples: force, velocity, displacement, acceleration, momentum." },
     ],
     examTips: [
       "Always state whether an error is systematic or random with a clear reason",
       "When asked to improve precision, suggest taking repeats and calculating mean",
-      "For uncertainty in a gradient, always mention drawing lines of best and worst fit"
-    ]
+      "For uncertainty in a gradient, always mention drawing lines of best and worst fit",
+    ],
+    examTraps: [
+      { trap: "Writing 'human error' as a source of error — this is never acceptable", solution: "Be specific: 'reaction time error in starting/stopping the stopwatch' or 'parallax error in reading the scale'" },
+      { trap: "Forgetting to quote answer to the same number of SF as the uncertainty", solution: "If uncertainty is ±0.3 (1 SF), quote answer to 1 or 2 SF. If ±0.30 (2 SF), quote to 2 or 3 SF" },
+      { trap: "Confusing precision and accuracy in questions", solution: "Precision = small spread (repeatability). Accuracy = closeness to true value. High precision doesn't mean high accuracy!" },
+      { trap: "Adding percentage uncertainties for addition/subtraction instead of absolute", solution: "Addition/subtraction → ADD absolute uncertainties. Multiplication/division → ADD percentage uncertainties" },
+    ],
   },
   {
-    id: "kinematics",
-    number: 2,
-    title: "Kinematics",
-    icon: "Move",
-    color: "amber",
+    id: "kinematics", number: 2, title: "Kinematics",
+    syllabusRef: "AS 9702 §2", icon: "Move", color: "amber",
     subtopics: [
-      {
-        title: "Displacement, Speed, Velocity & Acceleration",
-        content: [
-          "Displacement is distance in a given direction (vector). Distance is scalar.",
-          "Speed is the rate of change of distance (scalar). Velocity is rate of change of displacement (vector).",
-          "Acceleration is the rate of change of velocity: a = Δv/Δt.",
-          "Average speed = total distance / total time. Average velocity = total displacement / total time.",
-          "Instantaneous velocity is the gradient of a displacement-time graph at a point.",
-          "Instantaneous acceleration is the gradient of a velocity-time graph at a point."
-        ],
-        keyPoints: [
-          "Know the difference between scalar and vector equivalents",
-          "Gradient of s-t graph = velocity; gradient of v-t graph = acceleration",
-          "Area under v-t graph = displacement"
-        ]
-      },
-      {
-        title: "Equations of Motion (SUVAT)",
-        content: [
-          "The five equations of uniformly accelerated motion (constant acceleration):",
-          "v = u + at",
-          "s = ut + ½at²",
-          "v² = u² + 2as",
-          "s = ½(u + v)t",
-          "s = vt - ½at²",
-          "These equations ONLY apply when acceleration is CONSTANT.",
-          "For objects in free fall, use g ≈ 9.81 m/s² (or 10 m/s² as specified).",
-          "Air resistance is often ignored in basic calculations."
-        ],
-        keyPoints: [
-          "Choose the equation that doesn't include the unknown variable",
-          "Always define positive direction (up or down for vertical motion)",
-          "For projectile motion: resolve into horizontal and vertical components independently",
-          "Horizontal velocity is constant (no acceleration); vertical acceleration = g"
-        ]
-      },
-      {
-        title: "Projectile Motion",
-        content: [
-          "A projectile follows a parabolic path under the influence of gravity alone.",
-          "Horizontal motion: uniform velocity (no acceleration if air resistance is neglected).",
-          "Vertical motion: uniformly accelerated with a = -g.",
-          "The two components are INDEPENDENT of each other.",
-          "At maximum height, vertical velocity = 0, but horizontal velocity is unchanged.",
-          "Time of flight depends only on vertical component of velocity.",
-          "Range = horizontal velocity × time of flight."
-        ],
-        keyPoints: [
-          "Resolve initial velocity: vₓ = v₀cosθ, vᵧ = v₀sinθ",
-          "Use vertical motion to find time, then horizontal for range",
-          "At max height: vᵧ = 0, t(up) = v₀sinθ/g",
-          "Range is max when θ = 45° (for same initial speed)"
-        ]
-      },
-      {
-        title: "Graphs of Motion",
-        content: [
-          "Displacement-time graph: gradient = velocity, curved = accelerating",
-          "Velocity-time graph: gradient = acceleration, area under = displacement",
-          "Acceleration-time graph: area under = change in velocity",
-          "For non-uniform acceleration, use graphical methods (counting squares or integration)."
-        ],
-        keyPoints: [
-          "Be careful: curved s-t graph means CHANGING velocity",
-          "Deceleration is just negative acceleration on v-t graph",
-          "Area under curve must account for positive and negative areas"
-        ]
-      }
+      { title: "Displacement, Speed, Velocity & Acceleration", content: [
+        "Displacement is distance in a given direction (vector). Distance is scalar.",
+        "Speed is the rate of change of distance (scalar). Velocity is rate of change of displacement (vector).",
+        "Acceleration is the rate of change of velocity: a = Δv/Δt.",
+        "Average speed = total distance / total time. Average velocity = total displacement / total time.",
+        "Instantaneous velocity is the gradient of a displacement-time graph at a point.",
+        "Instantaneous acceleration is the gradient of a velocity-time graph at a point.",
+      ], keyPoints: [
+        "Know the difference between scalar and vector equivalents",
+        "Gradient of s-t graph = velocity; gradient of v-t graph = acceleration",
+        "Area under v-t graph = displacement",
+      ]},
+      { title: "Equations of Motion (SUVAT)", content: [
+        "The five equations of uniformly accelerated motion (constant acceleration):",
+        "v = u + at  |  s = ut + ½at²  |  v² = u² + 2as  |  s = ½(u + v)t  |  s = vt - ½at²",
+        "These equations ONLY apply when acceleration is CONSTANT.",
+        "For objects in free fall, use g ≈ 9.81 m/s² (or 10 m/s² as specified).",
+        "Air resistance is often ignored in basic calculations.",
+      ], keyPoints: [
+        "Choose the equation that doesn't include the unknown variable",
+        "Always define positive direction (up or down for vertical motion)",
+        "Horizontal velocity is constant (no acceleration); vertical acceleration = g",
+      ]},
+      { title: "Projectile Motion", content: [
+        "A projectile follows a parabolic path under the influence of gravity alone.",
+        "Horizontal motion: uniform velocity (no acceleration if air resistance is neglected).",
+        "Vertical motion: uniformly accelerated with a = -g.",
+        "The two components are INDEPENDENT of each other.",
+        "At maximum height, vertical velocity = 0, but horizontal velocity is unchanged.",
+        "Time of flight depends only on vertical component of velocity.",
+        "Range = horizontal velocity × time of flight.",
+      ], keyPoints: [
+        "Resolve initial velocity: vₓ = v₀cosθ, vᵧ = v₀sinθ",
+        "Use vertical motion to find time, then horizontal for range",
+        "Range is max when θ = 45° (for same initial speed)",
+      ]},
+      { title: "Graphs of Motion", content: [
+        "Displacement-time graph: gradient = velocity, curved = accelerating",
+        "Velocity-time graph: gradient = acceleration, area under = displacement",
+        "Acceleration-time graph: area under = change in velocity",
+        "For non-uniform acceleration, use graphical methods (counting squares or integration).",
+        "A straight line on a v-t graph means constant acceleration (uniform acceleration).",
+      ], keyPoints: [
+        "Be careful: curved s-t graph means CHANGING velocity",
+        "Deceleration is just negative acceleration on v-t graph",
+        "Area under curve must account for positive and negative areas",
+      ]},
+      { title: "Free Fall", content: [
+        "An object in free fall moves under the influence of gravity alone (no air resistance).",
+        "All objects in free fall have the same acceleration g ≈ 9.81 m/s² regardless of mass.",
+        "For an object dropped from rest: v = gt, h = ½gt², v² = 2gh.",
+        "Terminal velocity is reached when air resistance equals weight — the object then moves at constant velocity.",
+      ], keyPoints: [
+        "g is the same for all objects in vacuum (no air resistance)",
+        "Terminal velocity depends on the object's shape and surface area",
+        "A feather falls slowly due to air resistance, not because g is different",
+      ]},
     ],
     formulas: [
-      { name: "Velocity", formula: "v = Δs / Δt", units: "m/s" },
-      { name: "Acceleration", formula: "a = Δv / Δt", units: "m/s²" },
-      { name: "SUVAT 1", formula: "v = u + at" },
-      { name: "SUVAT 2", formula: "s = ut + ½at²" },
-      { name: "SUVAT 3", formula: "v² = u² + 2as" },
-      { name: "SUVAT 4", formula: "s = ½(u + v)t" },
-      { name: "SUVAT 5", formula: "s = vt - ½at²" },
-      { name: "Free Fall", formula: "v = gt, h = ½gt²", notes: "When dropped from rest" }
+      { name: "Velocity", formula: "v = Δs / Δt", units: "m/s",
+        theory: "Velocity is the rate of change of displacement. It is a vector quantity with both magnitude and direction.",
+        example: "A car travels 200m north in 10s. v = 200/10 = 20 m/s north",
+        whenToUse: ["Finding average velocity from displacement and time", "Checking if an object is moving"],
+        commonMistakes: ["Using distance instead of displacement for velocity", "Forgetting direction — velocity is a vector"] },
+      { name: "Acceleration", formula: "a = Δv / Δt", units: "m/s²",
+        theory: "Acceleration is the rate of change of velocity. Positive = speeding up in direction of motion. Negative = slowing down.",
+        example: "A car goes from 10 m/s to 30 m/s in 5s. a = (30-10)/5 = 4.0 m/s²",
+        whenToUse: ["Finding acceleration from change in velocity", "Slope of velocity-time graph"],
+        commonMistakes: ["Confusing deceleration with negative velocity (deceleration is negative acceleration)", "Using total velocity instead of change in velocity"] },
+      { name: "SUVAT 1", formula: "v = u + at",
+        theory: "Final velocity equals initial velocity plus acceleration multiplied by time. Use when you don't need displacement.",
+        example: "A ball is thrown up at 15 m/s. Find velocity after 1s: v = 15 + (-9.81)(1) = 5.19 m/s",
+        whenToUse: ["Finding final velocity when displacement is unknown", "Finding time when initial and final velocities are known"],
+        commonMistakes: ["Forgetting sign convention for g (take upward as positive, g is negative)", "Using this when acceleration is NOT constant"] },
+      { name: "SUVAT 2", formula: "s = ut + ½at²",
+        theory: "Displacement equals initial velocity × time plus half × acceleration × time². Use when you don't need final velocity.",
+        example: "A ball dropped from rest falls for 3s. s = 0 + ½(9.81)(9) = 44.1 m",
+        whenToUse: ["Finding displacement when final velocity is unknown", "Projectile height problems"],
+        commonMistakes: ["Forgetting the ½ factor", "Mixing up u and v"] },
+      { name: "SUVAT 3", formula: "v² = u² + 2as",
+        theory: "Final velocity squared equals initial velocity squared plus 2 × acceleration × displacement. Useful when time is unknown.",
+        example: "A car accelerates at 2 m/s² over 100m from rest. v² = 0 + 2(2)(100) = 400, v = 20 m/s",
+        whenToUse: ["When time is not given and not needed", "Finding maximum height of projectile (set v=0)"],
+        commonMistakes: ["Forgetting to take square root to get v", "Using this for non-constant acceleration"] },
+      { name: "SUVAT 4", formula: "s = ½(u + v)t",
+        theory: "Displacement equals average velocity × time. Useful when acceleration is unknown.",
+        example: "A train accelerates from 5 m/s to 25 m/s over 200m. t = 2(200)/(5+25) = 13.3 s",
+        whenToUse: ["When acceleration is unknown", "Uniform acceleration problems with u and v given"],
+        commonMistakes: ["Using average speed instead of average velocity", "This only works for CONSTANT acceleration"] },
+      { name: "SUVAT 5", formula: "s = vt - ½at²",
+        theory: "An alternative form using final velocity instead of initial velocity. Useful when initial velocity is unknown.",
+        example: "A car stops (v=0) in 4s with a = -5 m/s². s = 0 - ½(-5)(16) = 40 m",
+        whenToUse: ["When initial velocity is unknown", "Braking distance problems"],
+        commonMistakes: ["Confusing u and v — in this equation v is the initial/final depending on context", "Using + instead of - for the ½at² term"] },
+      { name: "Free Fall (from rest)", formula: "v = gt  |  h = ½gt²  |  v² = 2gh", units: "m/s, m",
+        theory: "Special case of SUVAT for objects dropped from rest. g ≈ 9.81 m/s² is positive when taking downward as positive.",
+        example: "A stone is dropped from 45m height. v² = 2(9.81)(45) = 882.9, v = 29.7 m/s",
+        whenToUse: ["Objects falling freely under gravity", "Objects thrown vertically upward (use negative g)"],
+        commonMistakes: ["Using g = 10 without checking what the question specifies", "Forgetting that g acts DOWNWARD always"] },
     ],
     definitions: [
-      { term: "Displacement", definition: "The distance moved in a particular direction from a reference point." },
-      { term: "Velocity", definition: "The rate of change of displacement." },
-      { term: "Acceleration", definition: "The rate of change of velocity." },
+      { term: "Displacement", definition: "The distance moved in a particular direction from a reference point. It is a vector quantity." },
+      { term: "Velocity", definition: "The rate of change of displacement. It is a vector quantity measured in m/s." },
+      { term: "Acceleration", definition: "The rate of change of velocity. It is a vector quantity measured in m/s²." },
       { term: "Free Fall", definition: "The motion of an object under the influence of gravity only, with no other forces acting." },
-      { term: "Terminal Velocity", definition: "The constant maximum velocity reached by a falling object when the driving force equals the resistive force." }
+      { term: "Terminal Velocity", definition: "The constant maximum velocity reached by a falling object when the driving force (weight) equals the resistive force (drag)." },
+      { term: "Projectile", definition: "An object that is given an initial velocity and then moves under the influence of gravity alone." },
     ],
     examTips: [
       "Define positive direction clearly when solving problems",
       "For projectile questions, treat horizontal and vertical motion SEPARATELY",
-      "Show all working with SUVAT - examiners check the method even if answer is wrong"
-    ]
+      "Show all working with SUVAT - examiners check the method even if answer is wrong",
+    ],
+    examTraps: [
+      { trap: "Using SUVAT equations when acceleration is NOT constant (e.g., with air resistance)", solution: "SUVAT ONLY works for constant acceleration. If acceleration changes, use graphical methods or calculus" },
+      { trap: "Not defining a positive direction in projectile/vertical motion questions", solution: "Always write 'taking upward as positive' or 'taking right as positive' at the start of your answer" },
+      { trap: "Assuming horizontal velocity changes during projectile motion", solution: "Horizontal velocity is CONSTANT (no horizontal force if air resistance is neglected). Only vertical velocity changes" },
+    ],
   },
   {
-    id: "dynamics",
-    number: 3,
-    title: "Dynamics",
-    icon: "ArrowRight",
-    color: "rose",
+    id: "dynamics", number: 3, title: "Dynamics",
+    syllabusRef: "AS 9702 §3", icon: "ArrowRight", color: "rose",
     subtopics: [
-      {
-        title: "Newton's Laws of Motion",
-        content: [
-          "Newton's First Law: An object will remain at rest or continue moving at constant velocity unless acted upon by a resultant (net) external force.",
-          "Newton's Second Law: The resultant force acting on an object is equal to the rate of change of momentum. F = ma (when mass is constant).",
-          "Newton's Third Law: When two objects interact, they exert equal and opposite forces on each other. These forces act on DIFFERENT objects, are the same type, and act along the same line.",
-          "The weight of an object: W = mg, where g ≈ 9.81 N/kg."
-        ],
-        keyPoints: [
-          "F = ma only when mass is constant (not for rockets losing fuel)",
-          "Third law pairs must be: same type, same magnitude, opposite direction, on different bodies",
-          "For equilibrium: resultant force = 0 (all forces balance)"
-        ]
-      },
-      {
-        title: "Momentum",
-        content: [
-          "Linear momentum p = mv (vector quantity). Unit: kg·m/s.",
-          "The principle of conservation of momentum: total momentum before collision = total momentum after collision, provided no external forces act.",
-          "Newton's Second Law in terms of momentum: F = Δp/Δt.",
-          "Impulse = FΔt = Δp (change in momentum).",
-          "Impulse equals the area under a force-time graph.",
-          "In collisions: elastic → KE conserved; inelastic → KE not conserved (but momentum IS always conserved)."
-        ],
-        keyPoints: [
-          "Momentum is ALWAYS conserved in a closed system",
-          "Kinetic energy is only conserved in perfectly elastic collisions",
-          "For explosions: total momentum before = 0 = total momentum after",
-          "Impulse = Force × Time = Change in momentum"
-        ]
-      },
-      {
-        title: "Collisions",
-        content: [
-          "Elastic collision: both momentum AND kinetic energy are conserved. This is a key requirement in the AS syllabus.",
-          "For elastic collisions, you can apply BOTH conservation of momentum AND conservation of kinetic energy simultaneously to solve for final velocities.",
-          "In a head-on elastic collision between two objects: the relative speed of approach equals the relative speed of separation.",
-          "Inelastic collision: momentum is conserved but kinetic energy is NOT (some KE converts to heat/sound/deformation).",
-          "Perfectly inelastic collision: objects stick together after collision (maximum KE loss for given momentum conservation).",
-          "To solve collision problems: always apply conservation of momentum. For elastic collisions, also apply conservation of KE."
-        ],
-        keyPoints: [
-          "In elastic collisions BOTH momentum and KE are conserved — know this well",
-          "For 2D collisions, conserve momentum in each direction separately",
-          "If asked to determine collision type, calculate total KE before and after",
-          "Relative speed of approach = relative speed of separation (elastic only)",
-          "A perfectly inelastic collision has the maximum possible KE loss"
-        ]
-      }
+      { title: "Newton's Laws of Motion", content: [
+        "Newton's First Law: An object will remain at rest or continue moving at constant velocity unless acted upon by a resultant (net) external force.",
+        "Newton's Second Law: The resultant force acting on an object is equal to the rate of change of momentum. F = ma (when mass is constant).",
+        "Newton's Third Law: When two objects interact, they exert equal and opposite forces on each other. These forces act on DIFFERENT objects, are the same type, and act along the same line.",
+        "The weight of an object: W = mg, where g ≈ 9.81 N/kg.",
+        "Mass is a measure of an object's inertia — its resistance to acceleration.",
+      ], keyPoints: [
+        "F = ma only when mass is constant (not for rockets losing fuel)",
+        "Third law pairs must be: same type, same magnitude, opposite direction, on different bodies",
+        "For equilibrium: resultant force = 0 (all forces balance)",
+      ]},
+      { title: "Momentum", content: [
+        "Linear momentum p = mv (vector quantity). Unit: kg·m/s.",
+        "The principle of conservation of momentum: total momentum before = total momentum after collision, provided no external forces act.",
+        "Newton's Second Law in terms of momentum: F = Δp/Δt.",
+        "Impulse = FΔt = Δp (change in momentum).",
+        "Impulse equals the area under a force-time graph.",
+        "In collisions: elastic → KE conserved; inelastic → KE not conserved (but momentum IS always conserved).",
+      ], keyPoints: [
+        "Momentum is ALWAYS conserved in a closed system",
+        "Kinetic energy is only conserved in perfectly elastic collisions",
+        "Impulse = Force × Time = Change in momentum = Area under F-t graph",
+      ]},
+      { title: "Collisions", content: [
+        "Elastic collision: both momentum AND kinetic energy are conserved.",
+        "For elastic collisions, the relative speed of approach equals the relative speed of separation.",
+        "Inelastic collision: momentum is conserved but kinetic energy is NOT.",
+        "Perfectly inelastic collision: objects stick together after collision (maximum KE loss).",
+        "To solve collision problems: always apply conservation of momentum first. For elastic collisions, also apply conservation of KE.",
+      ], keyPoints: [
+        "In elastic collisions BOTH momentum and KE are conserved",
+        "For 2D collisions, conserve momentum in each direction separately",
+        "Relative speed of approach = relative speed of separation (elastic only)",
+      ]},
     ],
     formulas: [
-      { name: "Force (Newton's 2nd)", formula: "F = ma", units: "N = kg·m/s²" },
-      { name: "Weight", formula: "W = mg", units: "N" },
-      { name: "Momentum", formula: "p = mv", units: "kg·m/s" },
-      { name: "Impulse", formula: "J = FΔt = Δp", units: "N·s" },
-      { name: "Newton's 2nd (Momentum)", formula: "F = Δp / Δt" },
-      { name: "Kinetic Energy", formula: "KE = ½mv²", units: "J" }
+      { name: "Newton's Second Law", formula: "F = ma", units: "N = kg·m/s²",
+        theory: "The resultant force on an object equals its mass times its acceleration. F is the NET force (sum of all forces acting on the object).",
+        example: "A 2.0 kg box is pushed with 10 N force on a frictionless surface. a = F/m = 10/2 = 5.0 m/s²",
+        whenToUse: ["Finding acceleration from forces", "Finding resultant force from acceleration", "Connected particles on slopes"],
+        commonMistakes: ["Using total mass instead of the mass of the specific object", "F is the RESULTANT force, not individual forces", "Not resolving forces before applying F=ma on inclined planes"] },
+      { name: "Weight", formula: "W = mg", units: "N",
+        theory: "Weight is the gravitational force acting on an object. It varies with location (g is different on the Moon). Mass is constant.",
+        example: "A 5.0 kg mass on Earth: W = 5.0 × 9.81 = 49.1 N",
+        whenToUse: ["Calculating gravitational force on an object", "Free body diagrams", "Inclined plane problems (resolve weight)"],
+        commonMistakes: ["Confusing mass (kg) and weight (N)", "Using g = 10 when question gives g = 9.81"] },
+      { name: "Momentum", formula: "p = mv", units: "kg·m/s",
+        theory: "Linear momentum is mass × velocity. It is a vector quantity — direction matters! It is conserved in collisions.",
+        example: "A 3.0 kg ball moves at 4.0 m/s. p = 3.0 × 4.0 = 12 kg·m/s",
+        whenToUse: ["Collision problems", "Explosion problems", "Impulse calculations"],
+        commonMistakes: ["Forgetting momentum is a vector — include direction signs", "Not conserving momentum in both x and y for 2D problems"] },
+      { name: "Impulse", formula: "J = FΔt = Δp", units: "N·s = kg·m/s",
+        theory: "Impulse equals the change in momentum. It also equals the area under a force-time graph. A large force acting for a short time can produce the same impulse as a small force acting for a long time.",
+        example: "A 0.5 kg ball hits a wall at 10 m/s and rebounds at 8 m/s. Δp = 0.5 × (8-(-10)) = 9.0 N·s",
+        whenToUse: ["Collision problems (especially rebound)", "Force-time graph questions", "Catching/throwing problems"],
+        commonMistakes: ["Forgetting direction in Δp calculation (rebound means large Δp)", "Not taking direction into account: Δp = mv_final - mv_initial with signs"] },
+      { name: "Kinetic Energy", formula: "KE = ½mv²", units: "J",
+        theory: "The energy an object possesses due to its motion. KE is a scalar quantity (always positive). It is conserved in elastic collisions.",
+        example: "A 1000 kg car at 20 m/s: KE = ½(1000)(400) = 200,000 J = 200 kJ",
+        whenToUse: ["Elastic collision problems", "Energy conservation", "Braking distance calculations"],
+        commonMistakes: ["Forgetting the ½ factor", "KE is scalar — direction doesn't matter, only speed"] },
+      { name: "Newton's 2nd (Momentum Form)", formula: "F = Δp / Δt",
+        theory: "Force equals rate of change of momentum. This is the ORIGINAL form of Newton's Second Law and works even when mass changes.",
+        example: "A rocket expels 0.5 kg of gas per second at 500 m/s. F = 0.5 × 500/1 = 250 N thrust",
+        whenToUse: ["When mass is changing (rockets)", "Rebound/collision force calculations", "Water jet/hose problems"],
+        commonMistakes: ["Using F = ma when mass is changing (use F = Δp/Δt instead)", "Confusing force on the expelled mass with force on the rocket"] },
     ],
     definitions: [
-      { term: "Mass", definition: "A measure of the amount of matter in an object. It is a scalar quantity and is measured in kilograms (kg)." },
+      { term: "Mass", definition: "A measure of the amount of matter in an object. It is a scalar quantity measured in kilograms (kg). It is a measure of inertia." },
       { term: "Weight", definition: "The gravitational force acting on an object. W = mg. It is a vector quantity measured in newtons (N)." },
-      { term: "Momentum", definition: "The product of an object's mass and velocity. p = mv. It is a vector quantity." },
+      { term: "Momentum", definition: "The product of an object's mass and velocity. p = mv. It is a vector quantity measured in kg·m/s." },
       { term: "Impulse", definition: "The product of force and the time for which the force acts. Impulse = FΔt = change in momentum." },
-      { term: "Newton's Third Law Pair", definition: "Two forces that are equal in magnitude, opposite in direction, of the same type, and act on two different interacting objects." }
+      { term: "Newton's Third Law Pair", definition: "Two forces that are equal in magnitude, opposite in direction, of the same type, and act on two different interacting objects." },
     ],
     examTips: [
       "In momentum questions, always define positive direction",
       "For Newton's Third Law, always specify what the two forces act ON",
-      "When comparing collisions, calculate both total momentum and total KE"
-    ]
+      "When comparing collisions, calculate both total momentum and total KE",
+    ],
+    examTraps: [
+      { trap: "Newton's Third Law pairs: thinking weight and normal force are 3rd law pairs", solution: "Weight acts on the object by Earth, Normal acts on the object by the surface. 3rd law pair of weight is the force the object exerts on Earth" },
+      { trap: "In rebound questions, using p_final + p_initial instead of p_final - p_initial", solution: "Δp = mv_final - mv_initial. If ball rebounds, v_final is opposite sign to v_initial, giving large Δp" },
+    ],
   },
   {
-    id: "forces",
-    number: 4,
-    title: "Forces, Density & Pressure",
-    icon: "Weight",
-    color: "violet",
+    id: "forces", number: 4, title: "Forces, Density and Pressure",
+    syllabusRef: "AS 9702 §4", icon: "Weight", color: "violet",
     subtopics: [
-      {
-        title: "Types of Forces",
-        content: [
-          "Gravitational force: attraction between masses. Weight = mg.",
-          "Normal contact force (reaction force): perpendicular to the surface of contact.",
-          "Friction: opposes relative motion between surfaces. Static friction prevents motion; kinetic friction opposes sliding.",
-          "Drag (air resistance): opposes motion through a fluid. Increases with speed.",
-          "Tension: pulling force in a string, rope or wire.",
-          "Upthrust (buoyancy): upward force on object in a fluid due to pressure difference.",
-          "Centripetal force: the resultant force towards the center of circular motion."
-        ],
-        keyPoints: [
-          "Normal force is NOT always mg - it depends on the situation",
-          "Friction force is self-adjusting up to a maximum value (limiting friction)",
-          "Drag increases with speed; terminal velocity when drag = weight"
-        ]
-      },
-      {
-        title: "Turning Effects of Forces",
-        content: [
-          "Moment of a force: M = F × d (perpendicular distance from pivot to line of action of force).",
-          "Principle of moments: for an object in equilibrium, the sum of clockwise moments = sum of anticlockwise moments about any point.",
-          "A couple is a pair of equal and opposite forces whose lines of action do not coincide.",
-          "Torque of a couple: T = F × d (where d is the perpendicular distance between the lines of action).",
-          "Centre of gravity: the point through which the entire weight of an object can be considered to act."
-        ],
-        keyPoints: [
-          "Moment = Force × PERPENDICULAR distance (not just distance)",
-          "A couple has zero resultant force but a non-zero turning effect",
-          "For equilibrium: both resultant force AND resultant moment must be zero"
-        ]
-      },
-      {
-        title: "Density & Pressure",
-        content: [
-          "Density ρ = mass / volume = m/V. Unit: kg/m³.",
-          "Pressure P = Force / Area = F/A. Unit: Pa (N/m²) or N/m².",
-          "Pressure in a fluid: P = hρg, where h = depth, ρ = fluid density, g = gravitational field strength.",
-          "Pressure acts equally in all directions in a fluid.",
-          "Upthrust = weight of fluid displaced (Archimedes' principle).",
-          "An object floats when its weight equals the upthrust."
-        ],
-        keyPoints: [
-          "Pressure in a fluid depends on DEPTH, not surface area of container",
-          "Hydraulic systems: P is same throughout, F₁/A₁ = F₂/A₂",
-          "For floating: density of object < density of fluid"
-        ]
-      }
+      { title: "Types of Forces", content: [
+        "Gravitational force: attraction between masses. Weight = mg.",
+        "Normal contact force (reaction force): perpendicular to the surface of contact.",
+        "Friction: opposes relative motion between surfaces. Static friction prevents motion; kinetic friction opposes sliding.",
+        "Drag (air resistance): opposes motion through a fluid. Increases with speed.",
+        "Tension: pulling force in a string, rope or wire.",
+        "Upthrust (buoyancy): upward force on object in a fluid due to pressure difference.",
+      ], keyPoints: [
+        "Normal force is NOT always mg — it depends on the situation",
+        "Friction force is self-adjusting up to a maximum value (limiting friction)",
+        "Drag increases with speed; terminal velocity when drag = weight",
+      ]},
+      { title: "Turning Effects of Forces", content: [
+        "Moment of a force: M = F × d (perpendicular distance from pivot to line of action of force).",
+        "Principle of moments: for an object in equilibrium, the sum of clockwise moments = sum of anticlockwise moments about any point.",
+        "A couple is a pair of equal and opposite forces whose lines of action do not coincide.",
+        "Torque of a couple: T = F × d (where d is the perpendicular distance between the lines of action).",
+        "Centre of gravity: the point through which the entire weight of an object can be considered to act.",
+      ], keyPoints: [
+        "Moment = Force × PERPENDICULAR distance (not just distance)",
+        "A couple has zero resultant force but a non-zero turning effect",
+        "For equilibrium: both resultant force AND resultant moment must be zero",
+      ]},
+      { title: "Density & Pressure", content: [
+        "Density ρ = mass / volume = m/V. Unit: kg/m³.",
+        "Pressure P = Force / Area = F/A. Unit: Pa (N/m²).",
+        "Pressure in a fluid: P = hρg, where h = depth, ρ = fluid density, g = gravitational field strength.",
+        "Pressure acts equally in all directions in a fluid.",
+        "Upthrust = weight of fluid displaced (Archimedes' principle).",
+        "An object floats when its weight equals the upthrust.",
+      ], keyPoints: [
+        "Pressure in a fluid depends on DEPTH, not surface area of container",
+        "Hydraulic systems: P is same throughout, F₁/A₁ = F₂/A₂",
+        "For floating: density of object < density of fluid",
+      ]},
     ],
     formulas: [
-      { name: "Moment", formula: "M = F × d", units: "N·m" },
-      { name: "Torque of a Couple", formula: "T = F × d", units: "N·m", notes: "d = distance between forces" },
-      { name: "Density", formula: "ρ = m / V", units: "kg/m³" },
-      { name: "Pressure", formula: "P = F / A", units: "Pa = N/m²" },
-      { name: "Pressure in Fluid", formula: "P = hρg", units: "Pa" },
-      { name: "Upthrust", formula: "F = V_submerged × ρ_fluid × g", units: "N" }
+      { name: "Moment", formula: "M = F × d", units: "N·m",
+        theory: "The turning effect of a force. d is the PERPENDICULAR distance from the pivot to the line of action of the force.",
+        example: "A 5.0 N force acts at 0.3 m from the pivot. M = 5.0 × 0.3 = 1.5 N·m",
+        whenToUse: ["Equilibrium problems", "Balance/lever calculations", "Bridge/beam problems"],
+        commonMistakes: ["Using the distance along the beam instead of perpendicular distance", "Forgetting to identify the pivot point"] },
+      { name: "Torque of a Couple", formula: "T = F × d", units: "N·m",
+        theory: "A couple produces rotation without translation. d is the perpendicular distance BETWEEN the two forces, not from a pivot.",
+        example: "Two 10 N forces act in opposite directions, 0.4 m apart. T = 10 × 0.4 = 4.0 N·m",
+        whenToUse: ["When a pair of equal and opposite forces cause rotation", "Steering wheel problems"],
+        commonMistakes: ["Confusing moment about a pivot with torque of a couple", "Using the wrong d — it's between the forces, not from a pivot"] },
+      { name: "Density", formula: "ρ = m / V", units: "kg/m³",
+        theory: "Density is mass per unit volume. It is an intrinsic property of a material (doesn't depend on the amount).",
+        example: "A block has mass 270 g and volume 100 cm³. ρ = 0.270/0.0001 = 2700 kg/m³ (aluminium)",
+        whenToUse: ["Identifying materials", "Calculating mass from volume or vice versa", "Floating/sinking problems"],
+        commonMistakes: ["Forgetting to convert cm³ to m³ (×10⁻⁶) or g to kg (×10⁻³)", "Confusing density with weight"] },
+      { name: "Pressure", formula: "P = F / A", units: "Pa = N/m²",
+        theory: "Pressure is force per unit area, acting normal (perpendicular) to the surface. Same force over smaller area = higher pressure.",
+        example: "A 60 kg person stands on one foot of area 0.015 m². P = 600/0.015 = 40,000 Pa = 40 kPa",
+        whenToUse: ["Hydraulic systems", "Knife/needle edge questions", "Atmospheric pressure calculations"],
+        commonMistakes: ["Forgetting that force must be perpendicular to the area", "Not converting area to m²"] },
+      { name: "Pressure in Fluid", formula: "P = hρg", units: "Pa",
+        theory: "The pressure at depth h in a fluid of density ρ depends only on depth, not on the shape of the container.",
+        example: "At 10m depth in water (ρ=1000): P = 10×1000×9.81 = 98,100 Pa ≈ 1 atm",
+        whenToUse: ["Finding pressure at a depth in a liquid", "Dam wall force calculations", "Barometer/manometer readings"],
+        commonMistakes: ["h is the DEPTH below the surface, not the height of the container", "P is gauge pressure — atmospheric pressure may need to be added"] },
+      { name: "Upthrust", formula: "F = V_submerged × ρ_fluid × g", units: "N",
+        theory: "Upthrust equals the weight of fluid displaced by the object (Archimedes' principle). This is why ships float despite being made of steel.",
+        example: "A 0.5 m³ block submerged in water: F = 0.5 × 1000 × 9.81 = 4905 N",
+        whenToUse: ["Floating/sinking questions", "Hot air balloon problems", "Submarine depth calculations"],
+        commonMistakes: ["Using the object's density instead of the fluid's density", "V is the SUBMERGED volume, not the total volume if partially submerged"] },
     ],
     definitions: [
       { term: "Moment of a Force", definition: "The product of the force and the perpendicular distance from the pivot to the line of action of the force." },
-      { term: "Couple", definition: "A pair of equal and opposite coplanar forces whose lines of action do not coincide." },
-      { term: "Density", definition: "Mass per unit volume of a substance." },
-      { term: "Pressure", definition: "Force per unit area, normal to the surface." },
+      { term: "Couple", definition: "A pair of equal and opposite coplanar forces whose lines of action do not coincide. It produces rotation only (no translation)." },
+      { term: "Density", definition: "Mass per unit volume of a substance. ρ = m/V." },
+      { term: "Pressure", definition: "Force per unit area, normal to the surface. P = F/A." },
       { term: "Centre of Gravity", definition: "The single point through which the entire weight of the body may be considered to act." },
-      { term: "Equilibrium", definition: "A state in which the resultant force and resultant moment on an object are both zero." }
+      { term: "Equilibrium", definition: "A state in which the resultant force and resultant moment on an object are both zero." },
     ],
     examTips: [
       "For moment questions, always show the pivot point clearly",
       "When resolving forces on a slope, resolve parallel and perpendicular to the slope",
-      "For equilibrium, resolve forces in two perpendicular directions AND take moments"
-    ]
+      "For equilibrium, resolve forces in two perpendicular directions AND take moments",
+    ],
+    examTraps: [
+      { trap: "Assuming normal force always equals mg", solution: "Normal force depends on the situation. On a slope: N = mg cos θ, not mg. In a lift accelerating up: N = m(g+a)" },
+      { trap: "Using the actual distance instead of perpendicular distance for moments", solution: "Always use the perpendicular distance from the pivot to the LINE OF ACTION of the force" },
+    ],
   },
   {
-    id: "work-energy",
-    number: 5,
-    title: "Work, Energy & Power",
-    icon: "Zap",
-    color: "orange",
+    id: "work-energy", number: 5, title: "Work, Energy and Power",
+    syllabusRef: "AS 9702 §5", icon: "Zap", color: "orange",
     subtopics: [
-      {
-        title: "Work & Energy",
-        content: [
-          "Work done W = F × d × cosθ, where θ is the angle between the force and the direction of motion.",
-          "When force is parallel to displacement: W = Fs.",
-          "Work done against gravity (lifting): W = mgh.",
-          "Work done is a scalar quantity. Unit: Joule (J) = N·m.",
-          "Work done = energy transferred.",
-          "Work done by a gas: W = PΔV (at constant pressure)."
-        ],
-        keyPoints: [
-          "Work can be negative (when force opposes motion)",
-          "Work = area under force-displacement graph",
-          "No work is done if force is perpendicular to motion (e.g., circular motion, normal force)"
-        ]
-      },
-      {
-        title: "Energy Types & Conservation",
-        content: [
-          "Kinetic Energy: KE = ½mv²",
-          "Gravitational Potential Energy: GPE = mgh",
-          "Elastic Potential Energy: EPE = ½kx²",
-          "Principle of conservation of energy: energy cannot be created or destroyed, only transferred from one form to another.",
-          "Total energy is always conserved in a closed system.",
-          "Efficiency = (useful energy output / total energy input) × 100%"
-        ],
-        keyPoints: [
-          "In real systems, some energy is always dissipated (heat, sound)",
-          "For falling objects: mgh = ½mv² (if no air resistance)",
-          "Efficiency is always less than 100% in real systems"
-        ]
-      },
-      {
-        title: "Power",
-        content: [
-          "Power P = Work done / Time taken = W/t.",
-          "Power P = Force × velocity = Fv (when force is in direction of velocity).",
-          "Unit: Watt (W) = J/s.",
-          "1 horsepower ≈ 746 W."
-        ],
-        keyPoints: [
-          "P = Fv is very useful for vehicle problems",
-          "Maximum power = maximum force × maximum speed",
-          "When a vehicle reaches maximum speed: driving force = resistive force"
-        ]
-      },
-      {
-        title: "Energy & Springs (Hooke's Law)",
-        content: [
-          "Hooke's Law: F = kx (up to the limit of proportionality).",
-          "Elastic Potential Energy stored in a spring: EPE = ½kx² = ½Fx.",
-          "The area under a force-extension graph = work done = energy stored.",
-          "Spring constant k = F/x. Unit: N/m."
-        ],
-        keyPoints: [
-          "Hooke's law only valid up to limit of proportionality",
-          "EPE = area under F-x graph (triangle for linear region)",
-          "For two springs in parallel: k_total = k₁ + k₂",
-          "For two springs in series: 1/k_total = 1/k₁ + 1/k₂"
-        ]
-      }
+      { title: "Work & Energy", content: [
+        "Work done W = F × d × cosθ, where θ is the angle between the force and the direction of motion.",
+        "When force is parallel to displacement: W = Fs.",
+        "Work done against gravity (lifting): W = mgh.",
+        "Work done is a scalar quantity. Unit: Joule (J) = N·m.",
+        "Work done = energy transferred.",
+        "Work = area under force-displacement graph.",
+        "No work is done if force is perpendicular to motion (e.g., circular motion, normal force).",
+      ], keyPoints: [
+        "Work can be negative (when force opposes motion)",
+        "Work = area under force-displacement graph",
+        "No work is done if force is perpendicular to motion",
+      ]},
+      { title: "Energy Types & Conservation", content: [
+        "Kinetic Energy: KE = ½mv²",
+        "Gravitational Potential Energy: GPE = mgh",
+        "Elastic Potential Energy: EPE = ½kx²",
+        "Principle of conservation of energy: energy cannot be created or destroyed, only transferred.",
+        "Efficiency = (useful energy output / total energy input) × 100%",
+      ], keyPoints: [
+        "In real systems, some energy is always dissipated (heat, sound)",
+        "For falling objects: mgh = ½mv² (if no air resistance)",
+        "Efficiency is always less than 100% in real systems",
+      ]},
+      { title: "Power", content: [
+        "Power P = Work done / Time = W/t.",
+        "Power P = Force × velocity = Fv (when force is in direction of velocity).",
+        "Unit: Watt (W) = J/s.",
+        "1 horsepower ≈ 746 W.",
+      ], keyPoints: [
+        "P = Fv is very useful for vehicle problems",
+        "Maximum power = maximum force × maximum speed",
+        "When a vehicle reaches maximum speed: driving force = resistive force",
+      ]},
+      { title: "Energy & Springs (Hooke's Law)", content: [
+        "Hooke's Law: F = kx (up to the limit of proportionality).",
+        "Elastic Potential Energy stored in a spring: EPE = ½kx² = ½Fx.",
+        "The area under a force-extension graph = work done = energy stored.",
+        "For two springs in parallel: k_total = k₁ + k₂.",
+        "For two springs in series: 1/k_total = 1/k₁ + 1/k₂.",
+      ], keyPoints: [
+        "Hooke's law only valid up to limit of proportionality",
+        "EPE = area under F-x graph (triangle for linear region)",
+        "Springs in parallel share load; springs in series share extension",
+      ]},
     ],
     formulas: [
-      { name: "Work Done", formula: "W = Fs cosθ", units: "J" },
-      { name: "Work Done (parallel)", formula: "W = Fs", units: "J" },
-      { name: "Kinetic Energy", formula: "KE = ½mv²", units: "J" },
-      { name: "Gravitational PE", formula: "GPE = mgh", units: "J" },
-      { name: "Elastic PE", formula: "EPE = ½kx²", units: "J" },
-      { name: "Power", formula: "P = W/t", units: "W" },
-      { name: "Power (Force × Velocity)", formula: "P = Fv", units: "W" },
-      { name: "Efficiency", formula: "η = (useful output / total input) × 100%" },
-      { name: "Hooke's Law", formula: "F = kx", units: "N" }
+      { name: "Work Done", formula: "W = Fd cosθ", units: "J",
+        theory: "Work is done when a force causes displacement. θ is the angle between the force and displacement direction. When cosθ = 0 (force ⊥ displacement), no work is done.",
+        example: "A 50N force pulls a box 4.0m along the floor at 30° to horizontal. W = 50 × 4.0 × cos30° = 173 J",
+        whenToUse: ["Force at angle to motion", "General work calculations", "Lifting objects vertically"],
+        commonMistakes: ["Using sin instead of cos for the angle", "Forgetting that work is done against gravity when lifting"] },
+      { name: "Kinetic Energy", formula: "KE = ½mv²", units: "J",
+        theory: "The energy possessed by a moving object due to its motion. KE is a scalar — always positive. Doubling speed gives 4× KE.",
+        example: "A 1200 kg car at 25 m/s: KE = ½(1200)(625) = 375,000 J = 375 kJ",
+        whenToUse: ["Energy conservation in falling/moving objects", "Collision problems", "Braking distance calculations"],
+        commonMistakes: ["Forgetting the ½ factor", "KE depends on speed, not velocity — direction doesn't matter"] },
+      { name: "Gravitational PE", formula: "GPE = mgh", units: "J",
+        theory: "Energy stored due to an object's position in a gravitational field. h is the vertical height difference, not distance along a slope.",
+        example: "A 2.0 kg book is lifted 1.5 m. GPE gained = 2.0 × 9.81 × 1.5 = 29.4 J",
+        whenToUse: ["Objects changing height", "Energy conservation: mgh = ½mv²", "Roller coaster problems"],
+        commonMistakes: ["h must be the VERTICAL height, not distance along slope", "Taking h from the ground — it should be height difference"] },
+      { name: "Power", formula: "P = W/t = Fv", units: "W = J/s",
+        theory: "Power is the rate of doing work or transferring energy. P = Fv is useful when force and velocity are in the same direction.",
+        example: "A car engine provides 3000W at 25 m/s. Resistive force F = P/v = 3000/25 = 120 N",
+        whenToUse: ["Rate of energy transfer", "Vehicle maximum speed problems", "Motor efficiency calculations"],
+        commonMistakes: ["Using P = Fv when force and velocity are NOT in the same direction", "For maximum speed: driving force = resistive force (not zero)"] },
+      { name: "Efficiency", formula: "η = (useful output / total input) × 100%",
+        theory: "The ratio of useful energy/power output to total input, expressed as a percentage. Always less than 100% in practice.",
+        example: "A motor uses 500 J of electrical energy to lift a 40 kg mass by 1.0 m. η = (40×9.81×1.0)/500 × 100% = 78.5%",
+        whenToUse: ["Any energy transfer question", "Machine efficiency", "Power station efficiency"],
+        commonMistakes: ["Using energy input in the numerator instead of output", "Confusing useful output with total output"] },
+      { name: "Hooke's Law", formula: "F = kx", units: "N",
+        theory: "The force needed to extend a spring is proportional to the extension, up to the limit of proportionality. k is the spring constant.",
+        example: "A spring with k = 200 N/m is extended by 0.05 m. F = 200 × 0.05 = 10 N",
+        whenToUse: ["Spring questions", "Elastic potential energy", "Force-extension graphs"],
+        commonMistakes: ["Hooke's law only valid up to the limit of proportionality", "x is the extension from the NATURAL length, not total length"] },
+      { name: "Elastic PE", formula: "EPE = ½kx² = ½Fx", units: "J",
+        theory: "Energy stored in a stretched/compressed spring. Equals the area under the force-extension graph (a triangle for Hookean springs).",
+        example: "Spring k = 500 N/m, extended 0.04 m. EPE = ½(500)(0.0016) = 0.40 J",
+        whenToUse: ["Energy conservation with springs", "Projectile launchers with springs", "Oscillation problems"],
+        commonMistakes: ["Using ½kx instead of ½kx²", "Forgetting that EPE = ½Fx only when F = kx (Hooke's law region)"] },
     ],
     definitions: [
       { term: "Work Done", definition: "The product of the force and the distance moved in the direction of the force." },
       { term: "Kinetic Energy", definition: "The energy possessed by a moving object due to its motion. KE = ½mv²." },
       { term: "Gravitational Potential Energy", definition: "The energy possessed by an object due to its position in a gravitational field. GPE = mgh." },
-      { term: "Power", definition: "The rate of doing work or the rate of energy transfer." },
+      { term: "Power", definition: "The rate of doing work or the rate of energy transfer. P = W/t." },
       { term: "Efficiency", definition: "The ratio of useful energy output to total energy input, expressed as a percentage." },
-      { term: "Elastic Potential Energy", definition: "The energy stored in a deformed elastic object (e.g., a stretched spring)." }
+      { term: "Elastic Potential Energy", definition: "The energy stored in a deformed elastic object (e.g., a stretched spring). EPE = ½kx²." },
     ],
     examTips: [
       "For energy questions, always start with 'Energy conserved: ...'",
       "In slope problems, work done against friction = loss of GPE - gain of KE",
-      "For power at constant speed: P = Fv where F = resistive force"
-    ]
+      "For power at constant speed: P = Fv where F = resistive force",
+    ],
+    examTraps: [
+      { trap: "Using distance along slope instead of vertical height for GPE", solution: "GPE = mgh where h is the VERTICAL height. On a slope: h = L sin θ where L is the slope length" },
+      { trap: "Assuming work done by friction is zero", solution: "In most real-world problems, work is done against friction. Use energy conservation: GPE = KE + W_friction" },
+    ],
   },
   {
-    id: "deformation",
-    number: 6,
-    title: "Deformation of Solids",
-    icon: "StretchHorizontal",
-    color: "teal",
+    id: "deformation", number: 6, title: "Deformation of Solids",
+    syllabusRef: "AS 9702 §6", icon: "StretchHorizontal", color: "teal",
     subtopics: [
-      {
-        title: "Stress, Strain & Young's Modulus",
-        content: [
-          "Stress σ = Force / Area = F/A. Unit: Pa (N/m²).",
-          "Strain ε = Extension / Original length = ΔL/L. Unit: dimensionless (no units).",
-          "Young's Modulus E = Stress / Strain = (F/A) / (ΔL/L) = FL/AΔL. Unit: Pa.",
-          "Young's Modulus is a measure of the stiffness of a material.",
-          "It is constant for a given material (up to the limit of proportionality)."
-        ],
-        keyPoints: [
-          "Stress is force per unit AREA, not per unit length",
-          "Strain has no units (it's a ratio)",
-          "Young's modulus is the gradient of the stress-strain graph in the linear region"
-        ]
-      },
-      {
-        title: "Force-Extension & Stress-Strain Graphs",
-        content: [
-          "Limit of proportionality: point up which Hooke's law is obeyed (F ∝ x).",
-          "Elastic limit: point up which the material returns to original shape when force is removed. Beyond this, deformation is plastic (permanent).",
-          "Yield point: point where material suddenly stretches with no increase in force.",
-          "Ultimate tensile stress (UTS): maximum stress a material can withstand before breaking.",
-          "Breaking point: where the material fractures.",
-          "Area under force-extension graph = work done = energy stored.",
-          "Area under stress-strain graph = energy stored per unit volume."
-        ],
-        keyPoints: [
-          "Limit of proportionality and elastic limit are very close but not the same",
-          "For a ductile material: elastic deformation → plastic deformation → necking → fracture",
-          "For a brittle material: elastic deformation only, then sudden fracture (no plastic region)"
-        ]
-      },
-      {
-        title: "Material Properties",
-        content: [
-          "Ductile: can be drawn into wires (e.g., copper). Shows large plastic deformation.",
-          "Brittle: deforms elastically then fractures with little/no plastic deformation (e.g., glass, concrete).",
-          "Malleable: can be hammered into thin sheets (e.g., gold, aluminium).",
-          "Polymeric (polymers): long-chain molecules, show viscoelastic behavior.",
-          "Toughness: the energy absorbed before fracture (area under stress-strain curve).",
-          "Stiffness: resistance to deformation (Young's modulus).",
-          "Strength: maximum force/stress before breaking."
-        ],
-        keyPoints: [
-          "Know examples of ductile, brittle, malleable, and polymeric materials",
-          "Brittle materials have no plastic deformation region",
-          "Stiffness ≠ Strength (rubber is not stiff but can be strong)"
-        ]
-      }
+      { title: "Stress, Strain & Young's Modulus", content: [
+        "Stress σ = Force / Area = F/A. Unit: Pa (N/m²).",
+        "Strain ε = Extension / Original length = ΔL/L. Unit: dimensionless (no units).",
+        "Young's Modulus E = Stress / Strain = (F/A) / (ΔL/L) = FL/AΔL. Unit: Pa.",
+        "Young's Modulus is a measure of the stiffness of a material.",
+        "It is constant for a given material (up to the limit of proportionality).",
+      ], keyPoints: [
+        "Stress is force per unit AREA, not per unit length",
+        "Strain has no units (it's a ratio)",
+        "Young's modulus is the gradient of the stress-strain graph in the linear region",
+      ]},
+      { title: "Force-Extension & Stress-Strain Graphs", content: [
+        "Limit of proportionality: point up to which Hooke's law is obeyed.",
+        "Elastic limit: point up to which material returns to original shape when force removed.",
+        "Yield point: point where material suddenly stretches with no increase in force.",
+        "Ultimate tensile stress (UTS): maximum stress before breaking.",
+        "Area under force-extension = work done = energy stored.",
+        "Area under stress-strain = energy stored per unit volume.",
+      ], keyPoints: [
+        "Limit of proportionality and elastic limit are very close but not the same",
+        "Ductile: elastic → plastic → necking → fracture",
+        "Brittle: elastic only, then sudden fracture (no plastic region)",
+      ]},
+      { title: "Material Properties", content: [
+        "Ductile: can be drawn into wires (e.g., copper). Shows large plastic deformation.",
+        "Brittle: deforms elastically then fractures (e.g., glass, concrete).",
+        "Malleable: can be hammered into thin sheets (e.g., gold, aluminium).",
+        "Toughness: energy absorbed before fracture (area under stress-strain curve).",
+        "Stiffness: resistance to deformation (Young's modulus).",
+        "Strength: maximum stress before breaking.",
+      ], keyPoints: [
+        "Stiffness ≠ Strength (rubber is not stiff but can be strong)",
+        "Brittle materials have no plastic deformation region",
+        "Know examples of each material type",
+      ]},
     ],
     formulas: [
-      { name: "Stress", formula: "σ = F / A", units: "Pa = N/m²" },
-      { name: "Strain", formula: "ε = ΔL / L", notes: "No units" },
-      { name: "Young's Modulus", formula: "E = σ / ε = FL / AΔL", units: "Pa" },
-      { name: "Energy in Spring", formula: "E = ½Fx = ½kx²", units: "J" },
-      { name: "Energy per Unit Volume", formula: "E/V = ½ × stress × strain", units: "J/m³" }
+      { name: "Stress", formula: "σ = F / A", units: "Pa = N/m²",
+        theory: "Force per unit cross-sectional area. Stress increases with force and decreases with area. A thicker wire can withstand more stress.",
+        example: "A force of 100 N on a wire of area 1.0 mm². σ = 100/(1.0×10⁻⁶) = 1.0 × 10⁸ Pa = 100 MPa",
+        whenToUse: ["Young's modulus calculations", "Comparing material strength", "Wire breaking problems"],
+        commonMistakes: ["Using diameter instead of area (A = πr² = πd²/4)", "Forgetting to convert mm² to m²"] },
+      { name: "Strain", formula: "ε = ΔL / L", notes: "No units (dimensionless)",
+        theory: "Extension divided by original length. It measures how much a material deforms relative to its original size. No units.",
+        example: "A 2.00 m wire extends by 0.5 mm. ε = 0.0005/2.00 = 2.5 × 10⁻⁴",
+        whenToUse: ["Young's modulus calculations", "Material comparison", "Extension problems"],
+        commonMistakes: ["Adding units to strain — it is dimensionless", "Using total length instead of extension"] },
+      { name: "Young's Modulus", formula: "E = σ / ε = FL / AΔL", units: "Pa",
+        theory: "Ratio of stress to strain. Measures material stiffness. Higher E means stiffer material. It is the gradient of the linear region of the stress-strain graph.",
+        example: "Steel wire: F = 500 N, L = 2.0 m, A = 5.0 × 10⁻⁷ m², ΔL = 0.005 m. E = 500 × 2.0 / (5.0×10⁻⁷ × 0.005) = 4.0 × 10¹¹ Pa",
+        whenToUse: ["Material stiffness comparison", "Wire experiment analysis", "Engineering applications"],
+        commonMistakes: ["E = FL/AΔL — don't rearrange incorrectly", "The area A is the cross-sectional area, not surface area"] },
+      { name: "Energy per Unit Volume", formula: "E/V = ½ × stress × strain", units: "J/m³",
+        theory: "The elastic energy stored per unit volume. This equals the area under the stress-strain curve up to the elastic limit.",
+        example: "If stress = 1.0 × 10⁸ Pa and strain = 5.0 × 10⁻⁴: E/V = ½ × 10⁸ × 5×10⁻⁴ = 25,000 J/m³",
+        whenToUse: ["Energy stored in deformed material", "Area under stress-strain graph"],
+        commonMistakes: ["Only valid in the Hookean (linear) region", "This gives energy per unit volume, not total energy"] },
     ],
     definitions: [
       { term: "Stress", definition: "Force per unit cross-sectional area. σ = F/A." },
@@ -532,333 +617,206 @@ export const topics: Topic[] = [
       { term: "Plastic Deformation", definition: "Deformation in which the material does NOT return to its original shape when the deforming force is removed." },
       { term: "Brittle", definition: "A material that fractures without any noticeable plastic deformation." },
       { term: "Ductile", definition: "A material that can undergo significant plastic deformation before fracturing." },
-      { term: "Ultimate Tensile Stress", definition: "The maximum stress that a material can withstand before it breaks." }
+      { term: "Ultimate Tensile Stress", definition: "The maximum stress that a material can withstand before it breaks." },
     ],
     examTips: [
       "When describing a graph, refer to key points: limit of proportionality, elastic limit, yield point, UTS",
-      "For Young's modulus experiment, know how to measure: length (ruler), diameter (micrometer), force (newtonmeter), extension (vernier caliper)",
-      "Always explain WHY a material is suitable for an application based on its properties"
-    ]
+      "For Young's modulus experiment, know how to measure: length (ruler), diameter (micrometer), force (newtonmeter)",
+      "Always explain WHY a material is suitable for an application based on its properties",
+    ],
+    examTraps: [
+      { trap: "Confusing the limit of proportionality with the elastic limit", solution: "Limit of proportionality: F ∝ x stops. Elastic limit: material won't return to original shape. They are very close but NOT the same" },
+      { trap: "Using diameter instead of radius for cross-sectional area", solution: "A = πr² = π(d/2)². If d = 0.50 mm, then r = 0.25 mm and A = π(0.25×10⁻³)² = 1.96×10⁻⁷ m²" },
+    ],
   },
   {
-    id: "waves",
-    number: 7,
-    title: "Waves",
-    icon: "Waves",
-    color: "cyan",
+    id: "waves", number: 7, title: "Waves",
+    syllabusRef: "AS 9702 §7", icon: "Waves", color: "cyan",
     subtopics: [
-      {
-        title: "Wave Basics",
-        content: [
-          "A progressive (travelling) wave transfers energy without transferring matter.",
-          "Wave speed v = frequency f × wavelength λ. v = fλ.",
-          "Frequency f = 1/T, where T is the period (time for one complete oscillation).",
-          "Amplitude: maximum displacement from equilibrium position.",
-          "Wavelength λ: the distance between two consecutive points in phase (e.g., crest to crest).",
-          "Phase difference φ: measured in radians or degrees. One complete cycle = 360° = 2π rad."
-        ],
-        keyPoints: [
-          "Wave speed is constant for a given medium",
-          "Frequency is determined by the source, wavelength by the medium",
-          "Phase difference of π rad (180°) = points are in antiphase"
-        ]
-      },
-      {
-        title: "Transverse & Longitudinal Waves",
-        content: [
-          "Transverse waves: particle oscillations are PERPENDICULAR to the direction of wave propagation (e.g., electromagnetic waves, water waves, waves on a string).",
-          "Longitudinal waves: particle oscillations are PARALLEL to the direction of wave propagation (e.g., sound waves).",
-          "Longitudinal waves have compressions (high pressure) and rarefactions (low pressure).",
-          "Electromagnetic waves are ALL transverse and can travel through a vacuum."
-        ],
-        keyPoints: [
-          "Know examples of each type",
-          "EM waves: radio, microwave, IR, visible, UV, X-ray, gamma (in order of increasing frequency)",
-          "Sound needs a medium; EM waves don't"
-        ]
-      },
-      {
-        title: "The Doppler Effect",
-        content: [
-          "The Doppler effect is the change in observed frequency (and wavelength) due to relative motion between source and observer.",
-          "When source moves towards observer: observed frequency INCREASES, wavelength DECREASES.",
-          "When source moves away from observer: observed frequency DECREASES, wavelength INCREASES.",
-          "Formula: f_observed = f_source × v / (v ± v_source), where v = wave speed.",
-          "For light: redshift (moving away), blueshift (moving towards).",
-          "Applications: radar speed guns, medical ultrasound, astronomy (redshift of galaxies)."
-        ],
-        keyPoints: [
-          "The frequency change is due to relative motion, not actual change in wave",
-          "For source moving towards: f' = fv/(v - vs)",
-          "For source moving away: f' = fv/(v + vs)"
-        ]
-      },
-      {
-        title: "Electromagnetic Spectrum",
-        content: [
-          "All EM waves travel at c = 3.0 × 10⁸ m/s in a vacuum.",
-          "Increasing frequency: radio → microwave → infrared → visible → ultraviolet → X-ray → gamma.",
-          "Visible light: ~400nm (violet) to ~700nm (red).",
-          "EM waves are transverse and consist of oscillating electric and magnetic fields perpendicular to each other and to direction of propagation.",
-          "EM waves can be polarized (evidence they are transverse)."
-        ],
-        keyPoints: [
-          "Know approximate wavelengths for each region",
-          "Know at least one use and one hazard for each EM wave type",
-          "Polarization is proof that EM waves are transverse"
-        ]
-      },
-      {
-        title: "Polarization",
-        content: [
-          "Polarization restricts the oscillations of a transverse wave to one plane.",
-          "Unpolarized waves oscillate in all planes perpendicular to direction of propagation.",
-          "Light can be polarized using a polarizing filter (e.g., Polaroid).",
-          "Malus's Law: I = I₀cos²θ, where θ is the angle between polarizer and analyzer.",
-          "Only transverse waves can be polarized (this is evidence that light is a transverse wave).",
-          "Reflection and scattering can partially polarize light."
-        ],
-        keyPoints: [
-          "Polarization proves wave is transverse",
-          "When polarizer and analyzer are perpendicular: I = 0 (crossed polarizers)",
-          "I₀ is the intensity after the first polarizer (half of original)"
-        ]
-      }
+      { title: "Wave Basics", content: [
+        "A progressive (travelling) wave transfers energy without transferring matter.",
+        "Wave speed v = frequency f × wavelength λ. v = fλ.",
+        "Frequency f = 1/T, where T is the period.",
+        "Amplitude: maximum displacement from equilibrium.",
+        "Wavelength: distance between two consecutive points in phase.",
+        "Phase difference: measured in radians or degrees. 360° = 2π rad.",
+      ], keyPoints: ["Wave speed is constant for a given medium", "Frequency is determined by the source", "Phase difference of π rad = antiphase"] },
+      { title: "Transverse & Longitudinal Waves", content: [
+        "Transverse: oscillations PERPENDICULAR to propagation (e.g., EM waves, water waves, waves on string).",
+        "Longitudinal: oscillations PARALLEL to propagation (e.g., sound waves).",
+        "Longitudinal waves have compressions and rarefactions.",
+        "EM waves are ALL transverse and can travel through a vacuum.",
+      ], keyPoints: ["Know examples of each type", "EM spectrum order: radio→microwave→IR→visible→UV→X-ray→gamma", "Sound needs a medium; EM waves don't"] },
+      { title: "The Doppler Effect", content: [
+        "The change in observed frequency due to relative motion between source and observer.",
+        "Source towards: frequency increases. Source away: frequency decreases.",
+        "f' = fv/(v ± v_source). Applications: radar, ultrasound, astronomy.",
+      ], keyPoints: ["The frequency change is due to relative motion", "Towards: f' = fv/(v - vs), Away: f' = fv/(v + vs)"] },
+      { title: "Electromagnetic Spectrum", content: [
+        "All EM waves travel at c = 3.0 × 10⁸ m/s in vacuum.",
+        "Order: radio → microwave → IR → visible → UV → X-ray → gamma.",
+        "Visible light: ~400nm (violet) to ~700nm (red).",
+        "EM waves are transverse and can be polarized.",
+      ], keyPoints: ["Know approximate wavelengths for each region", "Know uses and hazards for each type", "Polarization proves they're transverse"] },
+      { title: "Polarization", content: [
+        "Polarization restricts oscillations to one plane.",
+        "Malus's Law: I = I₀cos²θ.",
+        "Only transverse waves can be polarized.",
+        "Light can be polarized using Polaroid filters.",
+      ], keyPoints: ["Polarization proves wave is transverse", "Crossed polarizers: I = 0", "I₀ is intensity after first polarizer (half of original)"] },
     ],
     formulas: [
-      { name: "Wave Speed", formula: "v = fλ", units: "m/s" },
-      { name: "Frequency", formula: "f = 1/T", units: "Hz" },
-      { name: "Period", formula: "T = 1/f", units: "s" },
-      { name: "Phase Difference", formula: "φ = 2πx/λ", units: "rad" },
-      { name: "Speed of Light", formula: "c = 3.0 × 10⁸ m/s" },
-      { name: "Doppler Effect (source towards)", formula: "f' = fv/(v - vs)" },
-      { name: "Doppler Effect (source away)", formula: "f' = fv/(v + vs)" },
-      { name: "Malus's Law", formula: "I = I₀cos²θ" }
+      { name: "Wave Speed", formula: "v = fλ", units: "m/s", theory: "The fundamental wave equation. Speed is constant in a given medium. Frequency determined by source, wavelength by medium.",
+        example: "A wave with f = 200 Hz and λ = 1.5 m: v = 200 × 1.5 = 300 m/s",
+        whenToUse: ["Finding wave speed", "Finding wavelength from frequency", "Finding frequency from wavelength"],
+        commonMistakes: ["v is speed in the medium, not always c", "Using v = c for sound waves (sound is NOT an EM wave)"] },
+      { name: "Frequency", formula: "f = 1/T", units: "Hz",
+        example: "A wave has period 0.02 s. f = 1/0.02 = 50 Hz",
+        whenToUse: ["Converting between frequency and period"], commonMistakes: ["Forgetting units: f in Hz, T in seconds"] },
+      { name: "Doppler Effect (towards)", formula: "f' = fv/(v - vs)", notes: "Source moving towards observer" },
+      { name: "Doppler Effect (away)", formula: "f' = fv/(v + vs)", notes: "Source moving away from observer" },
+      { name: "Malus's Law", formula: "I = I₀cos²θ",
+        theory: "The intensity of polarized light transmitted through an analyzer depends on the angle between the polarizer and analyzer.",
+        example: "Unpolarized light through two polarizers at 60°. I = (I₀/2)cos²60° = 0.125 I₀",
+        whenToUse: ["Polarized light intensity problems", "Finding angle for zero transmission"],
+        commonMistakes: ["I₀ is intensity AFTER the first polarizer (half the original)", "At θ = 90°, I = 0 (crossed polarizers)"] },
     ],
     definitions: [
       { term: "Amplitude", definition: "The maximum displacement of a particle from its equilibrium position." },
       { term: "Wavelength", definition: "The distance between two consecutive points on a wave that are in phase." },
-      { term: "Frequency", definition: "The number of complete oscillations per unit time." },
-      { term: "Period", definition: "The time taken for one complete oscillation." },
+      { term: "Frequency", definition: "The number of complete oscillations per unit time. Measured in Hz." },
+      { term: "Period", definition: "The time taken for one complete oscillation. T = 1/f." },
       { term: "Wave Speed", definition: "The distance travelled by a wave per unit time. v = fλ." },
       { term: "Transverse Wave", definition: "A wave in which the particle oscillations are perpendicular to the direction of wave propagation." },
       { term: "Longitudinal Wave", definition: "A wave in which the particle oscillations are parallel to the direction of wave propagation." },
-      { term: "Doppler Effect", definition: "The change in frequency and wavelength of a wave due to relative motion between the source and the observer." },
-      { term: "Polarization", definition: "The restriction of wave oscillations to a single plane perpendicular to the direction of propagation." }
+      { term: "Doppler Effect", definition: "The change in frequency and wavelength due to relative motion between source and observer." },
+      { term: "Polarization", definition: "The restriction of wave oscillations to a single plane perpendicular to the direction of propagation." },
     ],
     examTips: [
       "In wave diagrams, clearly label wavelength, amplitude, and direction of propagation",
       "For Doppler questions, state whether source is moving towards or away",
-      "Know uses AND hazards for each EM wave type"
-    ]
+      "Know uses AND hazards for each EM wave type",
+    ],
+    examTraps: [
+      { trap: "Using v = fλ with c for all waves including sound", solution: "Only EM waves travel at c = 3 × 10⁸ m/s. Sound speed ≈ 340 m/s in air. Use v = fλ with the correct v for the medium" },
+      { trap: "Intensity ∝ amplitude² — doubling amplitude gives 4× intensity", solution: "Remember: I ∝ A². If amplitude halves, intensity quarters" },
+    ],
   },
   {
-    id: "superposition",
-    number: 8,
-    title: "Superposition",
-    icon: "Layers",
-    color: "fuchsia",
+    id: "superposition", number: 8, title: "Superposition",
+    syllabusRef: "AS 9702 §8", icon: "Layers", color: "fuchsia",
     subtopics: [
-      {
-        title: "Principle of Superposition",
-        content: [
-          "When two or more waves meet, the resultant displacement at any point is the vector sum of the individual displacements.",
-          "This applies to all types of waves.",
-          "Constructive interference: when waves meet in phase (path difference = nλ), amplitudes add.",
-          "Destructive interference: when waves meet in antiphase (path difference = (n+½)λ), amplitudes subtract."
-        ],
-        keyPoints: [
-          "Superposition is a principle, not a force",
-          "Interference is the RESULT of superposition",
-          "Path difference in terms of phase: Δφ = 2π × (path diff) / λ"
-        ]
-      },
-      {
-        title: "Stationary (Standing) Waves",
-        content: [
-          "A stationary wave is formed by the superposition of two progressive waves of the same frequency travelling in opposite directions.",
-          "Nodes: points of zero amplitude (always destructive interference).",
-          "Antinodes: points of maximum amplitude (always constructive interference).",
-          "All particles between nodes are in phase with each other but in antiphase with particles in the next segment.",
-          "Adjacent nodes are separated by half a wavelength (λ/2).",
-          "The frequency at which a stationary wave forms is called a resonant frequency (or harmonic).",
-          "Fundamental frequency (1st harmonic): one loop. f₁ = v/2L (string) or f₁ = v/4L (pipe closed at one end)."
-        ],
-        keyPoints: [
-          "Standing waves do NOT transfer energy",
-          "Know how to draw standing wave patterns for 1st, 2nd, 3rd harmonics",
-          "Nodes are λ/2 apart; antinodes are halfway between nodes"
-        ]
-      },
-      {
-        title: "Diffraction",
-        content: [
-          "Diffraction is the spreading of waves when they pass through a gap or around an obstacle.",
-          "Maximum diffraction occurs when gap size ≈ wavelength.",
-          "For significant diffraction: gap size must be comparable to or smaller than the wavelength.",
-          "Light diffraction is difficult to observe because λ is very small (~500nm).",
-          "Sound diffracts easily (through doorways) because its wavelength is comparable to everyday objects."
-        ],
-        keyPoints: [
-          "More diffraction when gap is smaller relative to wavelength",
-          "Diffraction does NOT change frequency or speed",
-          "Single slit diffraction: central maximum is twice as wide as secondary maxima"
-        ]
-      },
-      {
-        title: "Two-Source Interference",
-        content: [
-          "Coherent sources: same frequency and constant phase difference.",
-          "Path difference for constructive interference: nλ (n = 0, 1, 2...)",
-          "Path difference for destructive interference: (n + ½)λ",
-          "Young's double slit experiment: uses coherent light to demonstrate interference.",
-          "Fringe spacing: w = λD/s, where D = distance to screen, s = slit separation.",
-          "Condition for observing interference: sources must be coherent."
-        ],
-        keyPoints: [
-          "Coherent sources are ESSENTIAL for sustained interference pattern",
-          "w = λD/s — remember this formula",
-          "Fringe spacing increases with larger D, larger λ, smaller s"
-        ]
-      },
-      {
-        title: "Diffraction Grating",
-        content: [
-          "A diffraction grating has many equally spaced slits (typically hundreds per mm).",
-          "Condition for maxima: d sinθ = nλ, where d = slit spacing, n = order number.",
-          "d = 1/N, where N = number of lines per meter.",
-          "More slits = sharper maxima, more intense maxima, more orders visible.",
-          "Maximum possible order: n_max = d/λ (when sinθ = 1)."
-        ],
-        keyPoints: [
-          "d sinθ = nλ is the key grating equation",
-          "Distinguish between interference maxima and diffraction envelope",
-          "To find N (lines per mm), convert to lines per meter: N = 1/d"
-        ]
-      }
+      { title: "Principle of Superposition", content: [
+        "When two waves meet, resultant displacement = vector sum of individual displacements.",
+        "Constructive: in phase (path diff = nλ). Destructive: antiphase (path diff = (n+½)λ).",
+        "Δφ = 2π × (path diff) / λ.",
+      ], keyPoints: ["Superposition is a principle, not a force", "Path difference in terms of phase: Δφ = 2π × (path diff) / λ"] },
+      { title: "Stationary (Standing) Waves", content: [
+        "Formed by superposition of two progressive waves of same frequency in opposite directions.",
+        "Nodes: zero amplitude. Antinodes: maximum amplitude.",
+        "Adjacent nodes are λ/2 apart.",
+        "f₁ = v/2L (string), f₁ = v/4L (closed pipe).",
+        "Standing waves do NOT transfer energy.",
+      ], keyPoints: ["Standing waves do NOT transfer energy", "Nodes are λ/2 apart", "Harmonics: f_n = nf₁ for string"] },
+      { title: "Diffraction", content: [
+        "Spreading of waves through a gap or around an obstacle.",
+        "Maximum diffraction when gap ≈ wavelength.",
+        "Single slit: central max is twice width of secondary maxima.",
+      ], keyPoints: ["More diffraction when gap ≈ wavelength", "Diffraction doesn't change frequency or speed"] },
+      { title: "Two-Source Interference", content: [
+        "Coherent sources: same frequency, constant phase difference.",
+        "Fringe spacing: w = λD/s.",
+        "Young's double slit: uses coherent light.",
+      ], keyPoints: ["w = λD/s — key formula", "Coherent sources ESSENTIAL for sustained interference"] },
+      { title: "Diffraction Grating", content: [
+        "d sinθ = nλ, where d = slit spacing, n = order.",
+        "d = 1/N, where N = lines per meter.",
+        "More slits → sharper maxima.",
+        "n_max = d/λ.",
+      ], keyPoints: ["d sinθ = nλ — key grating equation", "Convert lines per mm to lines per meter: N_lines = N_per_mm × 10³"] },
     ],
     formulas: [
-      { name: "Path Difference → Phase", formula: "Δφ = 2π × Δx / λ", units: "rad" },
-      { name: "Fringe Spacing", formula: "w = λD / s", units: "m" },
-      { name: "Diffraction Grating", formula: "d sinθ = nλ", notes: "n = order number" },
-      { name: "Slit Spacing", formula: "d = 1 / N", units: "m", notes: "N = lines per meter" },
-      { name: "Fundamental (String)", formula: "f₁ = v / 2L", units: "Hz" },
-      { name: "Fundamental (Closed Pipe)", formula: "f₁ = v / 4L", units: "Hz" }
+      { name: "Fringe Spacing", formula: "w = λD / s", units: "m",
+        theory: "The distance between adjacent bright fringes in Young's double slit experiment. w increases with D and λ, decreases with s.",
+        example: "λ = 600 nm, D = 1.0 m, s = 0.5 mm. w = 6×10⁻⁷ × 1.0 / 5×10⁻⁴ = 1.2 × 10⁻³ m = 1.2 mm",
+        whenToUse: ["Young's double slit experiment", "Measuring wavelength of light"],
+        commonMistakes: ["D is slit-to-screen distance, s is slit separation (NOT screen width)", "Convert all units to meters"] },
+      { name: "Diffraction Grating", formula: "d sinθ = nλ", notes: "n = order number",
+        theory: "Condition for maxima in a diffraction grating. n is the order number (0, ±1, ±2...). Higher orders appear at larger angles.",
+        example: "d = 1/500000 = 2×10⁻⁶ m, λ = 500 nm, n = 1. sinθ = 500×10⁻⁹/2×10⁻⁶ = 0.25, θ = 14.5°",
+        whenToUse: ["Diffraction grating experiments", "Finding wavelength from grating pattern", "Finding number of lines per mm"],
+        commonMistakes: ["d is slit spacing (meters), not number of slits", "Maximum order: sinθ ≤ 1, so n_max = d/λ"] },
     ],
     definitions: [
-      { term: "Superposition", definition: "The principle that when two or more waves overlap, the resultant displacement is the vector sum of the individual displacements." },
-      { term: "Interference", definition: "The result of superposition where waves combine to produce regions of increased (constructive) or decreased (destructive) amplitude." },
+      { term: "Superposition", definition: "When two or more waves overlap, the resultant displacement is the vector sum of the individual displacements." },
+      { term: "Interference", definition: "The result of superposition producing regions of increased (constructive) or decreased (destructive) amplitude." },
       { term: "Coherent Sources", definition: "Sources that emit waves with a constant phase difference and the same frequency." },
-      { term: "Standing Wave", definition: "A wave pattern formed by the superposition of two progressive waves of the same frequency travelling in opposite directions. It stores energy but does not transfer it." },
+      { term: "Standing Wave", definition: "Formed by superposition of two progressive waves of same frequency in opposite directions. Stores energy but does not transfer it." },
       { term: "Node", definition: "A point on a standing wave where the amplitude is always zero." },
       { term: "Antinode", definition: "A point on a standing wave where the amplitude is at maximum." },
-      { term: "Diffraction", definition: "The spreading of waves as they pass through a gap or around an obstacle." }
+      { term: "Diffraction", definition: "The spreading of waves as they pass through a gap or around an obstacle." },
     ],
     examTips: [
       "For standing wave questions, clearly identify nodes and antinodes",
       "For Young's double slit, know how to calculate wavelength from measurements",
-      "For diffraction grating, remember to convert 'lines per mm' to 'lines per meter'"
-    ]
+      "For diffraction grating, remember to convert 'lines per mm' to 'lines per meter'",
+    ],
+    examTraps: [
+      { trap: "Using wrong formula for double slit vs grating", solution: "Double slit: w = λD/s (fringe spacing). Grating: d sinθ = nλ (maxima positions). These are DIFFERENT formulas" },
+      { trap: "Forgetting that stationary waves do NOT transfer energy", solution: "Standing waves store energy in nodes/antinodes. Energy oscillates but net transfer = 0" },
+    ],
   },
   {
-    id: "electricity",
-    number: 9,
-    title: "Electricity",
-    icon: "Plug",
-    color: "yellow",
+    id: "electricity", number: 9, title: "Electricity",
+    syllabusRef: "AS 9702 §9", icon: "Plug", color: "yellow",
     subtopics: [
-      {
-        title: "Electric Current & Charge",
-        content: [
-          "Electric current I is the rate of flow of charge: I = Q/t. Unit: Ampere (A).",
-          "Charge Q = It. Unit: Coulomb (C).",
-          "The elementary charge e = 1.60 × 10⁻¹⁹ C.",
-          "Conventional current flows from positive to negative (direction of positive charge flow).",
-          "Electron flow is opposite to conventional current.",
-          "For a metal: current is due to the flow of free electrons (delocalised electrons).",
-          "In an electrolyte: current is due to the flow of ions (both positive and negative).",
-          "Current is the same at all points in a series circuit.",
-          "Kirchhoff's First Law: the sum of currents entering a junction = sum of currents leaving it. (This is conservation of charge.)"
-        ],
-        keyPoints: [
-          "Current is NOT used up — it's conserved at junctions",
-          "Q = ne for n electrons",
-          "1 A = 1 C/s; 1 C = 6.25 × 10¹⁸ electrons"
-        ]
-      },
-      {
-        title: "Potential Difference & EMF",
-        content: [
-          "Potential difference (p.d.) V is the energy transferred per unit charge: V = W/Q. Unit: Volt (V).",
-          "1 Volt = 1 Joule per Coulomb.",
-          "p.d. across a component = energy transferred from electrical to other forms per unit charge.",
-          "Electromotive force (e.m.f.) ε is the energy transferred from other forms to electrical per unit charge when charge passes through the source.",
-          "EMF is the terminal p.d. when no current flows (open circuit).",
-          "Kirchhoff's Second Law: the sum of EMFs around any closed loop = sum of p.d.s (IR drops) around the loop. (This is conservation of energy.)"
-        ],
-        keyPoints: [
-          "p.d. across a component: energy given BY charges TO the component",
-          "EMF: energy given TO charges BY the source",
-          "Distinction between EMF and p.d. is crucial for exam"
-        ]
-      },
-      {
-        title: "Resistance & Ohm's Law",
-        content: [
-          "Resistance R = V/I. Unit: Ohm (Ω).",
-          "Ohm's Law: the current through a metallic conductor is directly proportional to the p.d. across it, provided temperature remains constant.",
-          "Ohmic conductor: obeys Ohm's law (V-I graph is a straight line through origin).",
-          "Non-ohmic conductor: does NOT obey Ohm's law (e.g., filament lamp, diode, thermistor).",
-          "Resistivity ρ = RA/L. Unit: Ω·m.",
-          "Factors affecting resistance: length (R ∝ L), cross-sectional area (R ∝ 1/A), temperature, material."
-        ],
-        keyPoints: [
-          "Ohm's law ONLY applies at constant temperature",
-          "Filament lamp: R increases as T increases (V-I curve bends)",
-          "NTC thermistor: R decreases as T increases"
-        ]
-      },
-      {
-        title: "I-V Characteristics",
-        content: [
-          "Metallic conductor (at constant temp): straight line through origin. Ohmic.",
-          "Filament lamp: curve that flattens at high current (R increases with T).",
-          "Semiconductor diode: passes current in one direction only (forward bias). Almost zero current in reverse bias. Threshold voltage ≈ 0.6V for silicon.",
-          "NTC thermistor: resistance decreases as temperature increases (more charge carriers released).",
-          "LDR (Light Dependent Resistor): resistance decreases as light intensity increases."
-        ],
-        keyPoints: [
-          "Be able to sketch I-V graphs for each component",
-          "Know WHY the filament lamp curve bends (temperature increase)",
-          "Know applications of thermistors and LDRs"
-        ]
-      },
-      {
-        title: "Resistivity",
-        content: [
-          "Resistivity ρ = RA/L. It is a property of the MATERIAL, not the object.",
-          "Unit: Ω·m.",
-          "Resistivity depends on temperature.",
-          "Experiment: measure V and I for different lengths of wire, calculate R, plot R vs L, gradient = ρ/A.",
-          "Need to measure diameter with micrometer to calculate A = π(d/2)²."
-        ],
-        keyPoints: [
-          "Resistivity is an intrinsic property of the material",
-          "To determine resistivity: need to measure R, L, A and plot R vs L",
-          "Be able to describe the resistivity experiment in detail"
-        ]
-      }
+      { title: "Electric Current & Charge", content: [
+        "Current I = Q/t. Charge Q = It. Elementary charge e = 1.60 × 10⁻¹⁹ C.",
+        "Conventional current flows from positive to negative. Electron flow is opposite.",
+        "In metals: current = flow of free electrons. In electrolytes: flow of ions.",
+        "Kirchhoff's First Law: ΣI_in = ΣI_out at any junction (conservation of charge).",
+      ], keyPoints: ["Current is NOT used up — conserved at junctions", "Q = ne for n electrons", "1 A = 1 C/s"] },
+      { title: "Potential Difference & EMF", content: [
+        "PD V = W/Q (energy transferred per unit charge).",
+        "EMF ε: energy per unit charge from source (includes internal resistance).",
+        "EMF is terminal p.d. when no current flows.",
+        "Kirchhoff's Second Law: ΣEMF = ΣIR around any closed loop.",
+      ], keyPoints: ["p.d.: energy given BY charges TO component. EMF: energy given TO charges BY source", "Distinction between EMF and p.d. is crucial"] },
+      { title: "Resistance & Ohm's Law", content: [
+        "R = V/I. Ohm's Law: V ∝ I at constant temperature.",
+        "Non-ohmic: filament lamp, diode, thermistor.",
+        "Resistivity ρ = RA/L.",
+        "I-V characteristics: know the shape for each component.",
+      ], keyPoints: ["Ohm's law ONLY at constant temperature", "NTC thermistor: R decreases as T increases", "Resistivity experiment: plot R vs L"] },
+      { title: "I-V Characteristics", content: [
+        "Metal at constant temp: straight line through origin (ohmic).",
+        "Filament lamp: curve bending (R increases with T).",
+        "Diode: forward bias only, threshold ≈ 0.6V.",
+        "NTC thermistor: R decreases as T increases.",
+        "LDR: R decreases as light increases.",
+      ], keyPoints: ["Be able to sketch I-V graphs for each", "Know WHY filament curve bends", "Know applications of thermistors and LDRs"] },
+      { title: "Resistivity", content: [
+        "ρ = RA/L — intrinsic property of the material.",
+        "Experiment: measure V, I for different lengths, plot R vs L, gradient = ρ/A.",
+        "Measure diameter with micrometer at multiple points.",
+      ], keyPoints: ["Resistivity is intrinsic to material, not object", "Need R, L, A measurements", "Measure diameter at multiple points and average"] },
     ],
     formulas: [
-      { name: "Current", formula: "I = Q / t", units: "A" },
-      { name: "Charge", formula: "Q = It", units: "C" },
-      { name: "p.d.", formula: "V = W / Q", units: "V" },
-      { name: "Resistance", formula: "R = V / I", units: "Ω" },
-      { name: "Ohm's Law", formula: "V = IR" },
-      { name: "Power", formula: "P = IV = I²R = V²/R", units: "W" },
-      { name: "Energy", formula: "E = VIt = I²Rt = V²t/R", units: "J" },
-      { name: "Resistivity", formula: "ρ = RA / L", units: "Ω·m" },
-      { name: "Elementary Charge", formula: "e = 1.60 × 10⁻¹⁹ C" }
+      { name: "Current", formula: "I = Q / t", units: "A", theory: "Current is the rate of flow of charge. Conventional current direction is from + to -.",
+        example: "20 C flows in 4 s. I = 20/4 = 5.0 A", whenToUse: ["Finding current from charge and time", "Charge calculations"], commonMistakes: ["Using electron flow direction instead of conventional current"] },
+      { name: "p.d.", formula: "V = W / Q", units: "V",
+        theory: "Energy transferred per unit charge from electrical to other forms when charge passes through a component.",
+        example: "A lamp transfers 60 J with 5 C. V = 60/5 = 12 V", whenToUse: ["Finding voltage from energy and charge", "Energy transfer problems"], commonMistakes: ["Confusing p.d. with EMF — p.d. is across a component, EMF is from the source"] },
+      { name: "Resistance", formula: "R = V / I", units: "Ω",
+        theory: "Ratio of p.d. across a conductor to current through it. NOT Ohm's law — it's just a definition. Ohm's law says R is constant.",
+        example: "V = 6V, I = 2A. R = 6/2 = 3 Ω", whenToUse: ["Ohm's law calculations", "Series/parallel circuit analysis"], commonMistakes: ["R = V/I is a definition, not Ohm's law. Ohm's law says V ∝ I (R is constant)"] },
+      { name: "Power", formula: "P = IV = I²R = V²/R", units: "W",
+        theory: "Rate of energy transfer in a circuit. Three equivalent forms depending on what's known.",
+        example: "I = 2A, R = 10Ω. P = I²R = 4 × 10 = 40 W", whenToUse: ["Finding power dissipated in a resistor", "Energy transfer rate"], commonMistakes: ["P = I²R is power dissipated. P = IV is total power delivered. They may differ due to internal resistance"] },
+      { name: "Resistivity", formula: "ρ = RA / L", units: "Ω·m",
+        theory: "An intrinsic property of a material. Same for all samples of that material (at same temperature).",
+        example: "R = 5Ω, A = 1×10⁻⁷ m², L = 2m. ρ = 5 × 10⁻⁷ / 2 = 2.5 × 10⁻⁷ Ω·m",
+        whenToUse: ["Identifying materials", "Determining how R changes with dimensions"], commonMistakes: ["A = πr², not πd². If given diameter, halve it first", "ρ depends on temperature"] },
     ],
     definitions: [
       { term: "Electric Current", definition: "The rate of flow of electric charge. I = Q/t." },
@@ -866,341 +824,266 @@ export const topics: Topic[] = [
       { term: "Electromotive Force (EMF)", definition: "The energy transferred per unit charge from other forms to electrical energy when charge passes through a source." },
       { term: "Resistance", definition: "The ratio of potential difference across a conductor to the current through it. R = V/I." },
       { term: "Ohm's Law", definition: "The current through a metallic conductor is directly proportional to the p.d. across it, provided the physical conditions (especially temperature) remain constant." },
-      { term: "Resistivity", definition: "A property of a material defined as ρ = RA/L. It is the resistance of a unit length of the material of unit cross-sectional area." }
+      { term: "Resistivity", definition: "A property of a material defined as ρ = RA/L. The resistance of a unit length of unit cross-sectional area." },
     ],
     examTips: [
       "Clearly distinguish between EMF and p.d. in your answers",
       "For I-V characteristics, know how to sketch AND explain each graph",
-      "Resistivity experiment: know how to minimize errors (keep temperature constant, measure diameter at multiple points)"
-    ]
+      "Resistivity experiment: know how to minimize errors",
+    ],
+    examTraps: [
+      { trap: "Confusing EMF and terminal p.d.", solution: "Terminal p.d. = EMF - Ir. The voltmeter reads terminal p.d. (which is less than EMF when current flows)" },
+      { trap: "Using V = IR without considering internal resistance", solution: "For a real battery: V_terminal = EMF - Ir. V across external circuit = IR_external, not EMF" },
+    ],
   },
   {
-    id: "dc-circuits",
-    number: 10,
-    title: "D.C. Circuits",
-    icon: "CircuitBoard",
-    color: "green",
+    id: "dc-circuits", number: 10, title: "D.C. Circuits",
+    syllabusRef: "AS 9702 §10", icon: "CircuitBoard", color: "green",
     subtopics: [
-      {
-        title: "Series & Parallel Circuits",
-        content: [
-          "Series: same current through all components. Total resistance: R_total = R₁ + R₂ + R₃ + ...",
-          "Parallel: same p.d. across all branches. Total resistance: 1/R_total = 1/R₁ + 1/R₂ + 1/R₃ + ...",
-          "For two resistors in parallel: R_total = R₁R₂/(R₁+R₂).",
-          "In parallel, total resistance is always LESS than the smallest individual resistance.",
-          "Ammeter: connected in SERIES (low resistance, ideally zero).",
-          "Voltmeter: connected in PARALLEL across component (high resistance, ideally infinite)."
-        ],
-        keyPoints: [
-          "Series: I same, V shared; Parallel: V same, I shared",
-          "Know which circuit arrangement to use for each measurement",
-          "Ideal ammeter: zero resistance; ideal voltmeter: infinite resistance"
-        ]
-      },
-      {
-        title: "Kirchhoff's Laws",
-        content: [
-          "Kirchhoff's First Law (Current Law): ΣI_in = ΣI_out at any junction. (Conservation of charge.)",
-          "Kirchhoff's Second Law (Voltage Law): ΣEMF = ΣIR around any closed loop. (Conservation of energy.)",
-          "These laws are used to solve complex circuits with multiple loops and junctions.",
-          "Apply K1 at junctions and K2 around loops to set up simultaneous equations."
-        ],
-        keyPoints: [
-          "K1 is conservation of CHARGE, K2 is conservation of ENERGY",
-          "For K2, go around the loop in one direction consistently",
-          "EMFs are positive when going from - to + terminal"
-        ]
-      },
-      {
-        title: "Potential Divider",
-        content: [
-          "A potential divider consists of two or more resistors in series across a supply.",
-          "The output voltage across R₂: V_out = V_in × R₂/(R₁ + R₂).",
-          "If one resistor is variable (e.g., potentiometer, LDR, thermistor), V_out can vary.",
-          "A potentiometer is a variable resistor used as a potential divider with continuous output.",
-          "Applications: sensor circuits (temperature sensor using thermistor, light sensor using LDR)."
-        ],
-        keyPoints: [
-          "V_out = V_in × R₂/(R₁ + R₂) — know this formula!",
-          "For a thermistor circuit: as T increases, R_thermistor decreases, V_out decreases",
-          "For LDR circuit: as light increases, R_LDR decreases, V_out decreases"
-        ]
-      },
-      {
-        title: "Internal Resistance",
-        content: [
-          "A real power source (cell/battery) has internal resistance r.",
-          "EMF equation: ε = V + Ir = I(R + r), where V is terminal p.d., R is external resistance.",
-          "Terminal p.d. V = ε - Ir (decreases as current increases).",
-          "Lost volts: Ir = ε - V (energy dissipated inside the cell).",
-          "Maximum power is delivered to the external load when R = r.",
-          "Experiment: plot V vs I graph. Gradient = -r, y-intercept = ε."
-        ],
-        keyPoints: [
-          "ε = IR + Ir = I(R + r)",
-          "V-I graph: gradient = -r (negative), intercept = ε",
-          "Maximum power transfer when external R = internal r"
-        ]
-      }
+      { title: "Series & Parallel Circuits", content: [
+        "Series: R_total = R₁ + R₂ + ... Same current, V shared.",
+        "Parallel: 1/R_total = 1/R₁ + 1/R₂ + ... Same p.d., I shared.",
+        "Parallel total R is always LESS than smallest individual R.",
+        "Ammeter: series (zero resistance). Voltmeter: parallel (infinite resistance).",
+      ], keyPoints: ["Series: I same, V shared. Parallel: V same, I shared", "Ideal ammeter: 0Ω. Ideal voltmeter: ∞Ω"] },
+      { title: "Kirchhoff's Laws", content: [
+        "K1 (Current): ΣI_in = ΣI_out at junctions (conservation of charge).",
+        "K2 (Voltage): ΣEMF = ΣIR around closed loops (conservation of energy).",
+      ], keyPoints: ["K1 = charge conservation, K2 = energy conservation", "For K2, go consistently in one direction around loop"] },
+      { title: "Potential Divider", content: [
+        "V_out = V_in × R₂/(R₁ + R₂).",
+        "Sensor circuits: thermistor or LDR gives variable V_out.",
+        "Potentiometer: continuous variable output.",
+      ], keyPoints: ["V_out = V_in × R₂/(R₁ + R₂)", "Thermistor: as T↑, R↓, V_out↓. LDR: as light↑, R↓, V_out↓"] },
+      { title: "Internal Resistance", content: [
+        "ε = V + Ir = I(R + r). Terminal p.d. V = ε - Ir.",
+        "Lost volts = Ir.",
+        "Maximum power transfer when R = r.",
+        "V-I graph: gradient = -r, intercept = ε.",
+      ], keyPoints: ["ε = I(R + r)", "V-I graph: gradient = -r, intercept = ε", "Max power when R = r"] },
     ],
     formulas: [
-      { name: "Series Resistance", formula: "R = R₁ + R₂ + ..." },
-      { name: "Parallel Resistance", formula: "1/R = 1/R₁ + 1/R₂ + ..." },
-      { name: "Potential Divider", formula: "V_out = V_in × R₂/(R₁ + R₂)" },
-      { name: "EMF with Internal Resistance", formula: "ε = V + Ir" },
-      { name: "Terminal p.d.", formula: "V = ε - Ir" },
-      { name: "Total Circuit", formula: "ε = I(R + r)" },
-      { name: "Power Dissipated", formula: "P = I²R" }
+      { name: "Series Resistance", formula: "R = R₁ + R₂ + ...", theory: "Total resistance in series is the sum of individual resistances.",
+        example: "R₁ = 10Ω, R₂ = 20Ω. R_total = 30Ω", whenToUse: ["Resistors connected end to end"], commonMistakes: ["Adding resistances in parallel with the same formula"] },
+      { name: "Parallel Resistance", formula: "1/R = 1/R₁ + 1/R₂ + ...", theory: "Reciprocal of total equals sum of reciprocals. Total is always less than smallest individual R.",
+        example: "R₁ = R₂ = 6Ω. 1/R = 1/6 + 1/6 = 1/3, R = 3Ω", whenToUse: ["Resistors connected across same p.d."], commonMistakes: ["Adding parallel resistances directly instead of using reciprocals"] },
+      { name: "Potential Divider", formula: "V_out = V_in × R₂/(R₁ + R₂)",
+        theory: "Output voltage across R₂ when R₁ and R₂ are in series across V_in. Useful for creating variable voltages with sensors.",
+        example: "V_in = 12V, R₁ = 4kΩ, R₂ = 8kΩ. V_out = 12 × 8/(4+8) = 8.0 V",
+        whenToUse: ["Sensor circuits", "Volume controls", "Variable voltage supply"], commonMistakes: ["V_out is across R₂, not R₁", "For thermistor circuits, explain how V_out changes with the physical quantity"] },
+      { name: "Terminal p.d.", formula: "V = ε - Ir",
+        theory: "The p.d. across the terminals of a real battery. Less than EMF when current flows due to energy lost in internal resistance.",
+        example: "ε = 12V, r = 1Ω, I = 2A. V = 12 - 2×1 = 10 V",
+        whenToUse: ["Finding terminal p.d. of a battery", "V-I graph analysis"], commonMistakes: ["V < ε when I > 0. V = ε only when I = 0 (open circuit)"] },
     ],
     definitions: [
-      { term: "Internal Resistance", definition: "The resistance of the source of EMF within the power source itself, causing energy loss as charge flows through it." },
-      { term: "Terminal p.d.", definition: "The potential difference across the terminals of a power source when it is delivering current to an external circuit." },
-      { term: "Lost Volts", definition: "The potential difference across the internal resistance of a cell. Lost volts = Ir." },
-      { term: "Potential Divider", definition: "A circuit consisting of two or more resistors in series, used to provide a variable or fixed fraction of the input voltage." }
+      { term: "Internal Resistance", definition: "The resistance of the source within the power source itself, causing energy loss as charge flows through it." },
+      { term: "Terminal p.d.", definition: "The p.d. across the terminals of a power source when it is delivering current." },
+      { term: "Lost Volts", definition: "The p.d. across the internal resistance. Lost volts = Ir." },
+      { term: "Potential Divider", definition: "Two or more resistors in series used to provide a fraction of the input voltage." },
     ],
     examTips: [
       "For internal resistance questions, always write ε = IR + Ir",
-      "Remember: terminal p.d. is LESS than EMF when current flows",
-      "For potential divider with sensor: explain how V_out changes with the physical quantity"
-    ]
+      "Terminal p.d. is LESS than EMF when current flows",
+      "For potential divider with sensor: explain how V_out changes with the physical quantity",
+    ],
+    examTraps: [
+      { trap: "In parallel circuits, total resistance is always LESS than the smallest resistor", solution: "1/R_total = 1/R₁ + 1/R₂ + ... So R_total < min(R₁, R₂, ...). Adding more parallel resistors decreases total R" },
+      { trap: "For potential divider with thermistor: forgetting whether V_out increases or decreases", solution: "NTC thermistor: as T increases, R_thermistor decreases. If thermistor is R₂, V_out decreases. If thermistor is R₁, V_out increases" },
+    ],
   },
   {
-    id: "particle-physics",
-    number: 11,
-    title: "Particle Physics",
-    icon: "Atom",
-    color: "purple",
+    id: "particle-physics", number: 11, title: "Particle Physics",
+    syllabusRef: "AS 9702 §11", icon: "Atom", color: "purple",
     subtopics: [
-      {
-        title: "Atoms, Nuclei and Radiation",
-        content: [
-          "Atom consists of: nucleus (protons + neutrons) and electrons in shells.",
-          "Proton: charge = +e, mass ≈ 1.67×10⁻²⁷ kg. Neutron: charge = 0, mass slightly greater than proton.",
-          "Electron: charge = -e, mass ≈ 9.11×10⁻³¹ kg (much less than nucleons).",
-          "Atomic number Z = number of protons. Mass (nucleon) number A = number of protons + neutrons.",
-          "Isotopes: same Z (same element), different A (different number of neutrons). Same chemical properties, different physical properties.",
-          "Specific charge = charge/mass. For a nucleus: specific charge = Ze/(Amₚ).",
-          "Rutherford scattering: alpha particles directed at thin gold foil. Most pass through, some deflected, few bounce back. Evidence for small, dense, positively charged nucleus.",
-          "Nucleus is ~10⁻¹⁵ m, atom is ~10⁻¹⁰ m. Atom is mostly empty space.",
-          "Radiation types: alpha (⁴₂He, helium nucleus), beta-minus (⁰₋₁e, electron), beta-plus (⁰₊₁e, positron), gamma (⁰₀γ, high-energy photon).",
-          "Alpha: highly ionizing, short range (~few cm in air, stopped by paper). Beta: moderately ionizing, medium range (~few mm in aluminium). Gamma: weakly ionizing, long range (stopped by thick lead).",
-          "Background radiation: from cosmic rays, rocks (radon gas), medical sources, nuclear fallout."
-        ],
-        keyPoints: [
-          "Know relative masses and charges of all subatomic particles",
-          "Specific charge: q/m — know how to calculate it",
-          "Rutherford scattering is key evidence for nuclear model of atom",
-          "Alpha: ⁴₂He, Beta-minus: ⁰₋₁e, Beta-plus: ⁰₊₁e, Gamma: ⁰₀γ",
-          "Always check A and Z are conserved in decay equations"
-        ]
-      },
-      {
-        title: "Fundamental Particles",
-        content: [
-          "There are four fundamental forces: gravitational (infinite range), electromagnetic (infinite range), strong nuclear (short range ~fm), weak nuclear (very short range).",
-          "Exchange particles (gauge bosons): photon (EM), W± and Z⁰ (weak), gluon (strong), graviton (gravity - not yet observed).",
-          "Hadrons: particles that feel the strong nuclear force (made of quarks). Include baryons (3 quarks, e.g., proton, neutron) and mesons (quark-antiquark pair).",
-          "Leptons: fundamental particles that do NOT feel the strong force. Include electron (e⁻), muon (μ⁻), electron neutrino (νₑ), muon neutrino (νμ) and their antiparticles.",
-          "Quarks: come in 6 'flavours': up (u, charge +⅔e), down (d, charge -⅓e), strange (s), charm (c), top (t), bottom (b).",
-          "For AS: focus on u and d quarks. Proton = uud; neutron = udd.",
-          "The weak force is responsible for beta decay (changes quark flavor: d → u or u → d).",
-          "In any particle interaction: charge, baryon number, lepton number, and energy are conserved.",
-          "Baryon number B: baryons B=+1, antibaryons B=-1, mesons and leptons B=0.",
-          "Lepton numbers Lₑ and Lμ are conserved SEPARATELY.",
-          "Strangeness S: conserved in strong interactions, NOT conserved in weak interactions."
-        ],
-        keyPoints: [
-          "Know the quark composition: proton (uud), neutron (udd)",
-          "Leptons: e⁻, μ⁻, νₑ, νμ (and their antiparticles)",
-          "Conservation laws: charge, baryon number, lepton number, energy",
-          "Strangeness is NOT conserved in weak interactions",
-          "Exchange particle for EM force is photon, for weak force is W±/Z⁰"
-        ]
-      },
-      {
-        title: "Radioactive Decay",
-        content: [
-          "Radioactive decay is spontaneous (cannot be predicted which nucleus will decay next) and random (each nucleus has an equal probability of decay per unit time).",
-          "Activity A = rate of decay = ΔN/Δt. Unit: Becquerel (Bq) = decays per second.",
-          "Decay constant λ = probability of decay per unit time for each nucleus. Unit: s⁻¹.",
-          "A = λN (activity = decay constant × number of undecayed nuclei).",
-          "Half-life t½ = time for half of the radioactive nuclei to decay. t½ = ln2/λ = 0.693/λ.",
-          "Half-life is independent of the amount of substance or physical conditions.",
-          "Exponential decay: N = N₀e^(-λt), A = A₀e^(-λt).",
-          "Useful form: ln(N₀/N) = λt for solving decay problems.",
-          "Carbon-14 dating: used for organic materials up to ~50,000 years old. Relies on knowing initial ratio of C-14/C-12."
-        ],
-        keyPoints: [
-          "A = λN is a key formula — know it well",
-          "Half-life is INDEPENDENT of the amount of substance",
-          "ln(N₀/N) = λt is very useful for solving problems",
-          "Decay is random AND spontaneous — know the difference",
-          "Graph of N vs t is exponential; ln(N) vs t is a straight line with gradient = -λ"
-        ]
-      },
-      {
-        title: "Energy Levels and Photons",
-        content: [
-          "Electrons in atoms occupy discrete (quantised) energy levels.",
-          "Ground state: lowest energy level (n=1 for hydrogen). Electrons normally occupy ground state.",
-          "Excitation: electron absorbs a photon with EXACTLY the right energy to move to a higher energy level.",
-          "De-excitation: electron moves to a lower energy level, emitting a photon with energy equal to the energy difference.",
-          "Photon energy: E = hf = hc/λ = ΔE = E_upper - E_lower.",
-          "Line emission spectrum: discrete wavelengths emitted when excited atoms de-excite. Each element produces a unique pattern.",
-          "Line absorption spectrum: continuous spectrum with dark lines at wavelengths absorbed by atoms.",
-          "Ionisation: removing an electron completely from an atom (requires energy ≥ ionisation energy).",
-          "Ionisation energy: the minimum energy needed to remove an electron from the ground state."
-        ],
-        keyPoints: [
-          "E_photon = hf = E_upper - E_lower (energy difference between levels)",
-          "Spectral lines are evidence for discrete energy levels",
-          "Ionisation energy = energy needed to remove electron from ground state",
-          "Absorption spectrum: dark lines match the emission lines for that element"
-        ]
-      },
-      {
-        title: "Photoelectric Effect",
-        content: [
-          "The photoelectric effect is the emission of electrons from a metal surface when electromagnetic radiation is incident on it.",
-          "Key observations: (1) No photoelectrons emitted if frequency f < threshold frequency f₀, regardless of intensity. (2) Maximum KE of photoelectrons is independent of intensity but depends on frequency. (3) Number of photoelectrons per second is proportional to intensity.",
-          "Work function φ: the minimum energy required to remove an electron from the metal surface.",
-          "Threshold frequency f₀ = φ/h: minimum frequency for photoelectric emission to occur.",
-          "Einstein's photoelectric equation: hf = φ + KE_max, or KE_max = hf - φ.",
-          "For f > f₀: KE_max increases linearly with f. For f = f₀: KE_max = 0.",
-          "Threshold wavelength: λ₀ = c/f₀ = hc/φ.",
-          "The photoelectric effect is evidence for the particle nature of light (photons).",
-          "Increasing intensity increases number of photons (more photoelectrons per second) but does NOT increase KE_max."
-        ],
-        keyPoints: [
-          "hf = φ + KE_max is the key equation — know it",
-          "Threshold frequency f₀ = φ/h — below this, NO emission regardless of intensity",
-          "Intensity affects NUMBER of photoelectrons, not their maximum KE",
-          "KE_max depends on frequency only, not intensity",
-          "This is evidence for particle model of light (photons)"
-        ]
-      }
+      { title: "Atoms, Nuclei and Radiation", content: [
+        "Nucleus: protons + neutrons. Electrons in shells. Z = protons, A = protons + neutrons.",
+        "Proton: +e. Neutron: 0 charge. Electron: -e.",
+        "Isotopes: same Z, different A. Same chemistry, different physics.",
+        "Specific charge = Ze/(Amₚ).",
+        "Rutherford scattering: evidence for small, dense, positive nucleus.",
+        "Radiation: α (⁴₂He), β⁻ (⁰₋₁e), β⁺ (⁰₊₁e), γ (⁰₀γ).",
+        "α: highly ionizing, short range. β: moderately ionizing. γ: weakly ionizing, long range.",
+      ], keyPoints: ["Know relative masses and charges", "Specific charge: q/m", "Check A and Z are conserved in decay equations"] },
+      { title: "Fundamental Particles", content: [
+        "Four forces: gravitational, electromagnetic, strong nuclear, weak nuclear.",
+        "Exchange particles: photon (EM), W±/Z⁰ (weak), gluon (strong).",
+        "Hadrons: feel strong force (quarks). Baryons (3 quarks) and mesons (quark-antiquark).",
+        "Leptons: do NOT feel strong force. e⁻, μ⁻, νₑ, νμ.",
+        "Quarks: u (+⅔e), d (-⅓e). Proton = uud, neutron = udd.",
+        "Conservation laws: charge, baryon number, lepton number.",
+        "Strangeness: conserved in strong, NOT in weak interactions.",
+      ], keyPoints: ["Proton (uud), Neutron (udd)", "Leptons: e⁻, μ⁻, νₑ, νμ (and antiparticles)", "Strangeness NOT conserved in weak interactions"] },
+      { title: "Photoelectric Effect", content: [
+        "Emission of electrons from metal surface by EM radiation.",
+        "hf = φ + KE_max. Threshold frequency f₀ = φ/h.",
+        "KE_max depends on frequency, NOT intensity.",
+        "Intensity affects NUMBER of photoelectrons, not KE_max.",
+        "Evidence for particle nature of light (photons).",
+      ], keyPoints: ["hf = φ + KE_max", "Below f₀, NO emission regardless of intensity", "KE depends on frequency, not intensity"] },
+      { title: "Energy Levels and Photons", content: [
+        "Discrete energy levels. Ground state: n=1.",
+        "Excitation: electron absorbs photon with exact ΔE.",
+        "De-excitation: emits photon with E = hf = ΔE.",
+        "Line spectra: evidence for discrete energy levels.",
+        "Ionisation: minimum energy to remove electron from ground state.",
+      ], keyPoints: ["E_photon = hf = E_upper - E_lower", "Spectral lines = evidence for discrete levels", "Ionisation energy = energy to remove from ground state"] },
     ],
     formulas: [
-      { name: "Photon Energy", formula: "E = hf = hc/λ", units: "J" },
-      { name: "Specific Charge", formula: "q/m = Ze/(Amₚ)" },
-      { name: "Energy Levels", formula: "ΔE = E_upper - E_lower = hf" },
-      { name: "Einstein's Photoelectric Equation", formula: "hf = φ + KE_max", units: "J" },
-      { name: "Threshold Frequency", formula: "f₀ = φ / h", units: "Hz" },
-      { name: "Threshold Wavelength", formula: "λ₀ = hc / φ", units: "m" },
-      { name: "de Broglie Wavelength", formula: "λ = h/p = h/(mv)", units: "m" },
+      { name: "Photon Energy", formula: "E = hf = hc/λ", units: "J",
+        theory: "A photon is a quantum of EM energy. Energy is proportional to frequency. E = hf relates particle and wave properties.",
+        example: "Green light: f = 6 × 10¹⁴ Hz. E = 6.63×10⁻³⁴ × 6×10¹⁴ = 3.98 × 10⁻¹⁹ J = 2.49 eV",
+        whenToUse: ["Photoelectric effect", "Energy level transitions", "Spectral line calculations"],
+        commonMistakes: ["Use eV when appropriate: 1 eV = 1.6 × 10⁻¹⁹ J", "For E = hc/λ, λ must be in meters"] },
+      { name: "Einstein's Photoelectric Equation", formula: "hf = φ + KE_max", units: "J",
+        theory: "The energy of an incident photon equals the work function (minimum energy to free an electron) plus the maximum kinetic energy of emitted photoelectrons.",
+        example: "Light with f = 1.2 × 10¹⁵ Hz hits metal with φ = 4.0 eV. hf = 6.63×10⁻³⁴ × 1.2×10¹⁵ = 7.96×10⁻¹⁹ J = 4.97 eV. KE_max = 4.97 - 4.0 = 0.97 eV",
+        whenToUse: ["Photoelectric effect questions", "Finding threshold frequency", "Finding work function"],
+        commonMistakes: ["If hf < φ, NO emission regardless of intensity", "KE_max depends on frequency, NOT intensity", "Ensure consistent units (convert eV to J if needed)"] },
+      { name: "de Broglie Wavelength", formula: "λ = h/p = h/(mv)", units: "m",
+        theory: "All moving particles have an associated wavelength. Shorter wavelength for faster/heavier particles. This is evidence for wave-particle duality.",
+        example: "Electron with v = 2 × 10⁶ m/s. λ = 6.63×10⁻³⁴/(9.11×10⁻³¹ × 2×10⁶) = 3.64 × 10⁻¹⁰ m",
+        whenToUse: ["Electron diffraction", "Wave-particle duality"], commonMistakes: ["Use total momentum p = mv, not just velocity"] },
       { name: "Planck's Constant", formula: "h = 6.63 × 10⁻³⁴ J·s" },
       { name: "Electronvolt", formula: "1 eV = 1.60 × 10⁻¹⁹ J" },
-      { name: "Activity", formula: "A = λN", units: "Bq" },
-      { name: "Half-life", formula: "t½ = ln2 / λ", units: "s" },
-      { name: "Exponential Decay (N)", formula: "N = N₀e^(-λt)" },
-      { name: "Exponential Decay (A)", formula: "A = A₀e^(-λt)" }
     ],
     definitions: [
       { term: "Isotope", definition: "Atoms of the same element with the same number of protons but different numbers of neutrons." },
-      { term: "Specific Charge", definition: "The ratio of the total charge of an object to its mass. For a nucleus: Ze/(Amₚ)." },
-      { term: "Hadron", definition: "A particle that is affected by the strong nuclear force. Made of quarks." },
-      { term: "Lepton", definition: "A fundamental particle that is not affected by the strong nuclear force. Includes electrons and neutrinos." },
-      { term: "Quark", definition: "A fundamental particle with a fractional charge (⅔e or -⅓e) that is a constituent of hadrons." },
-      { term: "Antiparticle", definition: "A particle with the same mass but opposite charge and quantum numbers as its corresponding particle." },
-      { term: "Photon", definition: "A quantum of electromagnetic energy. E = hf. It has zero rest mass." },
-      { term: "Excitation", definition: "The process of an electron absorbing energy and moving to a higher energy level within an atom." },
-      { term: "Ionisation", definition: "The process of removing an electron from an atom, creating a positive ion." },
+      { term: "Specific Charge", definition: "The ratio of total charge to mass. For a nucleus: Ze/(Amₚ)." },
+      { term: "Hadron", definition: "A particle affected by the strong nuclear force. Made of quarks." },
+      { term: "Lepton", definition: "A fundamental particle not affected by the strong nuclear force. Includes electrons and neutrinos." },
+      { term: "Quark", definition: "A fundamental particle with fractional charge (⅔e or -⅓e) that is a constituent of hadrons." },
+      { term: "Antiparticle", definition: "Same mass but opposite charge and quantum numbers as its corresponding particle." },
+      { term: "Photon", definition: "A quantum of EM energy. E = hf. Zero rest mass." },
       { term: "Work Function", definition: "The minimum energy required to remove an electron from the surface of a metal." },
-      { term: "Threshold Frequency", definition: "The minimum frequency of electromagnetic radiation that can cause the emission of photoelectrons from a particular metal surface." },
-      { term: "Photoelectric Effect", definition: "The emission of electrons from a metal surface when electromagnetic radiation of frequency greater than the threshold frequency is incident on it." },
-      { term: "Activity", definition: "The rate at which nuclei decay in a radioactive sample. A = λN. Unit: Becquerel (Bq)." },
-      { term: "Decay Constant", definition: "The probability of decay per unit time for each nucleus." },
-      { term: "Half-life", definition: "The time taken for half of the radioactive nuclei in a sample to decay." },
-      { term: "de Broglie Wavelength", definition: "The wavelength associated with a moving particle. λ = h/p." }
+      { term: "Threshold Frequency", definition: "The minimum frequency of EM radiation for photoelectric emission from a given metal." },
+      { term: "Photoelectric Effect", definition: "The emission of electrons from a metal surface when EM radiation of frequency > threshold frequency is incident on it." },
+      { term: "Excitation", definition: "An electron absorbing energy and moving to a higher energy level within an atom." },
+      { term: "Ionisation", definition: "Removing an electron from an atom, creating a positive ion." },
     ],
     examTips: [
       "In particle equations, ALWAYS check conservation of charge, baryon number, lepton number",
       "Know the quark composition: proton=uud, neutron=udd",
       "For photon questions: E = hf = hc/λ, use eV when appropriate",
-      "For photoelectric effect: always identify φ and f₀ before using hf = φ + KE_max",
-      "For decay problems: use ln(N₀/N) = λt to find time or half-life"
-    ]
-  }
+    ],
+    examTraps: [
+      { trap: "In photoelectric effect, thinking increasing intensity increases KE_max", solution: "Intensity increases NUMBER of photoelectrons per second. KE_max depends on FREQUENCY only" },
+      { trap: "Forgetting that baryon number and lepton number must be conserved separately", solution: "Baryon number: baryons +1, antibaryons -1, others 0. Lepton number for electrons and electron neutrinos must be conserved SEPARATELY from muon lepton number" },
+    ],
+  },
+  {
+    id: "nuclear-physics", number: 12, title: "Nuclear Physics",
+    syllabusRef: "AS 9702 §12", icon: "Atom", color: "red",
+    subtopics: [
+      { title: "Radioactive Decay", content: [
+        "Radioactive decay is spontaneous and random.",
+        "Activity A = rate of decay = ΔN/Δt. Unit: Becquerel (Bq).",
+        "Decay constant λ = probability of decay per unit time. Unit: s⁻¹.",
+        "A = λN. Half-life t½ = ln2/λ.",
+        "N = N₀e^(-λt), A = A₀e^(-λt).",
+        "ln(N₀/N) = λt — useful for solving problems.",
+        "Carbon-14 dating: organic materials up to ~50,000 years.",
+        "Background radiation: cosmic rays, rocks, medical, nuclear.",
+      ], keyPoints: ["A = λN is the key formula", "Half-life is INDEPENDENT of amount", "ln(N₀/N) = λt is very useful", "Decay is random AND spontaneous"] },
+      { title: "Nuclear Equations", content: [
+        "α decay: A decreases by 4, Z decreases by 2. ⁴₂α emitted.",
+        "β⁻ decay: A unchanged, Z increases by 1. ⁰₋₁e + antineutrino emitted. A neutron becomes a proton.",
+        "β⁺ decay: A unchanged, Z decreases by 1. ⁰₊₁e + neutrino emitted. A proton becomes a neutron.",
+        "γ emission: A and Z unchanged. Only energy emitted.",
+        "Always check conservation of A and Z in equations.",
+      ], keyPoints: ["Check A and Z conservation", "β⁻: n → p + e⁻ + ν̄ₑ. β⁺: p → n + e⁺ + νₑ", "Neutrinos must be included for lepton number conservation"] },
+      { title: "Mass Defect & Binding Energy", content: [
+        "Mass defect: the difference between the mass of a nucleus and the sum of its constituent nucleon masses.",
+        "E = Δmc²: mass defect converted to energy equals binding energy.",
+        "Binding energy per nucleon: indicator of nuclear stability.",
+        "Maximum binding energy per nucleon is for Fe-56 (most stable).",
+        "Fission: large nucleus splits into smaller ones. Energy released.",
+        "Fusion: small nuclei combine into larger ones. Energy released.",
+        "Both fission and fusion release energy because products have higher binding energy per nucleon.",
+      ], keyPoints: ["E = Δmc² relates mass and energy", "Fe-56 has highest binding energy per nucleon", "Both fission and fusion move towards Fe-56 on the binding energy curve"] },
+    ],
+    formulas: [
+      { name: "Activity", formula: "A = λN", units: "Bq (decays/s)",
+        theory: "Activity equals decay constant times number of undecayed nuclei. More nuclei = higher activity.",
+        example: "λ = 0.02 s⁻¹, N = 5000. A = 0.02 × 5000 = 100 Bq",
+        whenToUse: ["Finding activity from decay constant", "Calculating how many nuclei remain"],
+        commonMistakes: ["A = λN, NOT A = λ/N", "Activity decreases over time as N decreases"] },
+      { name: "Half-life", formula: "t½ = ln2 / λ = 0.693 / λ", units: "s",
+        theory: "Time for half the nuclei to decay. It is constant and independent of the initial amount.",
+        example: "λ = 0.1 s⁻¹. t½ = 0.693/0.1 = 6.93 s",
+        whenToUse: ["Finding how long a sample remains radioactive", "Carbon dating calculations"],
+        commonMistakes: ["Half-life is constant — doesn't depend on N₀", "After n half-lives, fraction remaining = (1/2)ⁿ"] },
+      { name: "Exponential Decay (N)", formula: "N = N₀e^(-λt)",
+        theory: "The number of undecayed nuclei decreases exponentially with time. The graph of N vs t is an exponential decay curve.",
+        example: "N₀ = 1000, λ = 0.05 s⁻¹, t = 20 s. N = 1000 × e^(-1) = 368",
+        whenToUse: ["Predicting remaining nuclei after time t", "Carbon-14 dating"],
+        commonMistakes: ["Use ln(N₀/N) = λt for solving, not N = N₀e^(-λt) directly", "ln is natural log (base e), not log base 10"] },
+      { name: "Mass-Energy Equivalence", formula: "E = Δmc²", units: "J",
+        theory: "Einstein's mass-energy equivalence. A small mass change produces enormous energy because c² is huge. This is the basis of nuclear power and weapons.",
+        example: "Δm = 3.0 × 10⁻²⁸ kg. E = 3.0×10⁻²⁸ × (3×10⁸)² = 2.7 × 10⁻¹¹ J = 1.69 MeV",
+        whenToUse: ["Nuclear fission/fusion energy calculations", "Binding energy", "Annihilation (matter + antimatter)"],
+        commonMistakes: ["Use c = 3 × 10⁸ m/s, not 3 × 10⁶", "Convert J to MeV: 1 MeV = 1.6 × 10⁻¹³ J", "Δm can be mass deficit (positive E) or mass gain (negative E)"] },
+    ],
+    definitions: [
+      { term: "Activity", definition: "The rate at which nuclei decay in a sample. A = λN. Unit: Becquerel (Bq)." },
+      { term: "Decay Constant", definition: "The probability of decay per unit time for each nucleus. Unit: s⁻¹." },
+      { term: "Half-life", definition: "The time taken for half of the radioactive nuclei in a sample to decay." },
+      { term: "Mass Defect", definition: "The difference between the mass of a nucleus and the total mass of its individual nucleons." },
+      { term: "Binding Energy", definition: "The minimum energy needed to completely separate a nucleus into its constituent protons and neutrons. E = Δmc²." },
+      { term: "Nuclear Fission", definition: "The splitting of a large nucleus into two smaller nuclei, releasing energy." },
+      { term: "Nuclear Fusion", definition: "The combining of two light nuclei to form a heavier nucleus, releasing energy." },
+    ],
+    examTips: [
+      "For decay problems: use ln(N₀/N) = λt to find time or half-life",
+      "In nuclear equations, ALWAYS check A and Z conservation",
+      "For E = Δmc², use the mass difference in kg and convert to MeV",
+    ],
+    examTraps: [
+      { trap: "Using A = λ/N instead of A = λN", solution: "Activity = decay constant × number of UNDECAYED nuclei. More nuclei = more decays per second" },
+      { trap: "Confusing half-life with mean life", solution: "Mean life τ = 1/λ = t½/0.693. Half-life t½ = 0.693/λ ≈ 0.693τ" },
+    ],
+  },
 ];
 
 export const examTips: ExamTip[] = [
-  {
-    category: "Command Words in Exams",
-    tips: [
-      "Define: Give the precise meaning (as in the syllabus definition)",
-      "Describe: Give an account of what happens (no explanation needed)",
-      "Explain: Give a reason for what happens (use physics reasoning)",
-      "Deduce: Derive from given information",
-      "Determine: Calculate or find from a graph",
-      "Justify: Give evidence/reasoning to support an answer",
-      "Predict: Suggest what will happen based on physics",
-      "Suggest: Propose an answer using knowledge and reasoning",
-      "State: Express without justification (brief answer)",
-      "Sketch: Draw approximately (label key features)",
-      "Compare: Give similarities AND differences"
-    ]
-  },
-  {
-    category: "Show Your Working",
-    tips: [
-      "ALWAYS show your working - method marks are available even if the final answer is wrong",
-      "Write the formula first, then substitute values with units, then calculate",
-      "For multi-step problems, show each intermediate result",
-      "Include units in every step, not just the final answer",
-      "Use significant figures correctly (usually 3 SF, or match the data given)"
-    ]
-  },
-  {
-    category: "Graph Skills",
-    tips: [
-      "Always label axes with quantity AND unit",
-      "Choose appropriate scale (fills at least half the graph paper)",
-      "Plot points accurately (sharp pencil, crosses)",
-      "Line of best fit: straight line or smooth curve through points",
-      "For gradient: draw a LARGE triangle, show the calculation",
-      "For y-intercept: read off the graph or extend the line",
-      "Always include units for gradient and intercept"
-    ]
-  },
-  {
-    category: "Practical Skills",
-    tips: [
-      "Know how to use: vernier caliper, micrometer screw gauge, stopwatch, ammeter, voltmeter",
-      "Repeat readings and calculate mean to improve precision",
-      "Identify and comment on the largest source of uncertainty",
-      "Suggest specific improvements (not just 'be more careful')",
-      "Control variables: state which variables must be kept constant and why",
-      "For timing: use large distances to reduce % uncertainty in time"
-    ]
-  },
-  {
-    category: "3-Day Revision Strategy",
-    tips: [
-      "Day 1: Review ALL formulas and definitions (make flashcards, test yourself)",
-      "Day 1: Do past paper questions on Topics 1-6 (focus on method, not just answers)",
-      "Day 2: Review remaining topics (7-11) and do past paper questions",
-      "Day 2: Practice drawing graphs and interpreting data",
-      "Day 3: Do at least 2 full past papers under timed conditions",
-      "Day 3: Review mark schemes for questions you got wrong",
-      "Sleep well the night before - your brain consolidates memory during sleep",
-      "In the exam: read questions carefully, manage your time (1 mark ≈ 1.5 min)",
-      "Never leave a question blank - attempt everything for method marks"
-    ]
-  },
-  {
-    category: "Common Mistakes to Avoid",
-    tips: [
-      "Confusing mass and weight (mass is in kg, weight in N)",
-      "Forgetting to convert units (cm to m, g to kg, kN to N)",
-      "Writing 'gravity' instead of 'gravitational field strength' (g = 9.81 N/kg)",
-      "Confusing EMF and p.d.",
-      "Forgetting that area under v-t graph is displacement (not distance)",
-      "Not defining positive direction in momentum/vector problems",
-      "Confusing systematic and random errors",
-      "Not quoting answer to appropriate significant figures",
-      "Using v = fλ but forgetting v is the speed in that medium, not always c"
-    ]
-  }
+  { category: "Command Words in Exams", tips: [
+    "Define: precise meaning from syllabus", "Describe: account of what happens", "Explain: give reason (use physics reasoning)",
+    "Deduce: derive from given information", "Determine: calculate or find from graph", "Justify: evidence to support answer",
+    "Predict: suggest based on physics", "Suggest: propose using knowledge", "State: express without justification",
+    "Sketch: draw approximately (label key features)", "Compare: similarities AND differences",
+  ]},
+  { category: "Show Your Working", tips: [
+    "ALWAYS show working — method marks available even if answer is wrong",
+    "Write formula first, then substitute values with units, then calculate",
+    "For multi-step problems, show each intermediate result",
+    "Include units at every step, not just the final answer",
+    "Use significant figures correctly (usually 3 SF, or match data given)",
+  ]},
+  { category: "Graph Skills", tips: [
+    "Always label axes with quantity AND unit", "Choose appropriate scale (fills at least half graph paper)",
+    "Plot points accurately (sharp pencil, crosses)", "Line of best fit: equal points above and below",
+    "For gradient: draw LARGE triangle, show calculation", "Always include units for gradient and intercept",
+  ]},
+  { category: "Practical Skills", tips: [
+    "Know how to use: vernier caliper (±0.05mm), micrometer (±0.005mm), stopwatch, ammeter, voltmeter",
+    "Repeat readings and calculate mean to improve precision",
+    "Identify and comment on the largest source of uncertainty",
+    "Suggest specific improvements (not just 'be more careful')",
+    "Control variables: state what must be constant and why",
+  ]},
+  { category: "3-Day Revision Strategy", tips: [
+    "Day 1: ALL formulas and definitions (flashcards). Past paper MCQs on Topics 1-6",
+    "Day 2: Topics 7-12 notes. Practice graph skills. Structured questions",
+    "Day 3: 2+ full past papers timed. Review mark schemes. Sleep well!",
+    "In exam: read carefully, 1 mark ≈ 1.5 min. Never leave blank — attempt everything",
+  ]},
+  { category: "Common Mistakes to Avoid", tips: [
+    "Confusing mass and weight (kg vs N)", "Forgetting unit conversions (cm→m, g→kg, kN→N)",
+    "Writing 'gravity' instead of 'gravitational field strength' (g = 9.81 N/kg)",
+    "Confusing EMF and p.d.", "Area under v-t graph = displacement (not distance)",
+    "Not defining positive direction in vector problems", "Confusing systematic and random errors",
+    "Not quoting answer to appropriate SF", "Using v = fλ with c for sound waves",
+  ]},
 ];
 
 export const importantConstants = [
@@ -1215,7 +1098,7 @@ export const importantConstants = [
   { name: "Boltzmann Constant", symbol: "k_B", value: "1.38 × 10⁻²³ J/K" },
   { name: "Permittivity of Free Space", symbol: "ε₀", value: "8.85 × 10⁻¹² F/m" },
   { name: "Permeability of Free Space", symbol: "μ₀", value: "4π × 10⁻⁷ T·m/A" },
-  { name: "1 eV", symbol: "eV", value: "1.60 × 10⁻¹⁹ J" }
+  { name: "1 eV", symbol: "eV", value: "1.60 × 10⁻¹⁹ J" },
 ];
 
 export const siPrefixes = [
@@ -1228,15 +1111,15 @@ export const siPrefixes = [
   { prefix: "micro", symbol: "μ", power: "10⁻⁶" },
   { prefix: "nano", symbol: "n", power: "10⁻⁹" },
   { prefix: "pico", symbol: "p", power: "10⁻¹²" },
-  { prefix: "femto", symbol: "f", power: "10⁻¹⁵" }
+  { prefix: "femto", symbol: "f", power: "10⁻¹⁵" },
 ];
 
 export const emSpectrum = [
   { type: "Radio", wavelength: "> 10⁻¹ m", frequency: "< 3 × 10⁹ Hz", use: "Communication, broadcasting", hazard: "Heating of tissues (minimal)" },
-  { type: "Microwave", wavelength: "10⁻³ - 10⁻¹ m", frequency: "3 × 10⁹ - 3 × 10¹¹ Hz", use: "Cooking, satellite communication, radar", hazard: "Internal heating of body tissues" },
-  { type: "Infrared", wavelength: "7 × 10⁻⁷ - 10⁻³ m", frequency: "3 × 10¹¹ - 4 × 10¹⁴ Hz", use: "Remote controls, thermal imaging, optical fibers", hazard: "Skin burns" },
+  { type: "Microwave", wavelength: "10⁻³ - 10⁻¹ m", frequency: "3 × 10⁹ - 3 × 10¹¹ Hz", use: "Cooking, satellite, radar", hazard: "Internal heating of body tissues" },
+  { type: "Infrared", wavelength: "7 × 10⁻⁷ - 10⁻³ m", frequency: "3 × 10¹¹ - 4 × 10¹⁴ Hz", use: "Remote controls, thermal imaging", hazard: "Skin burns" },
   { type: "Visible", wavelength: "4 × 10⁻⁷ - 7 × 10⁻⁷ m", frequency: "4 × 10¹⁴ - 7.5 × 10¹⁴ Hz", use: "Human vision, optical instruments", hazard: "Very bright light damages retina" },
-  { type: "Ultraviolet", wavelength: "10⁻⁸ - 4 × 10⁻⁷ m", frequency: "7.5 × 10¹⁴ - 3 × 10¹⁶ Hz", use: "Sterilisation, fluorescence, tanning beds", hazard: "Skin cancer, eye damage" },
-  { type: "X-ray", wavelength: "10⁻¹¹ - 10⁻⁸ m", frequency: "3 × 10¹⁶ - 3 × 10¹⁹ Hz", use: "Medical imaging, security scanning", hazard: "Cell damage, cancer risk" },
-  { type: "Gamma", wavelength: "< 10⁻¹¹ m", frequency: "> 3 × 10¹⁹ Hz", use: "Cancer treatment, sterilisation, PET scans", hazard: "Severe cell damage, radiation sickness" }
+  { type: "Ultraviolet", wavelength: "10⁻⁸ - 4 × 10⁻⁷ m", frequency: "7.5 × 10¹⁴ - 3 × 10¹⁶ Hz", use: "Sterilisation, fluorescence", hazard: "Skin cancer, eye damage" },
+  { type: "X-ray", wavelength: "10⁻¹¹ - 10⁻⁸ m", frequency: "3 × 10¹⁶ - 3 × 10¹⁹ Hz", use: "Medical imaging, security", hazard: "Cell damage, cancer risk" },
+  { type: "Gamma", wavelength: "< 10⁻¹¹ m", frequency: "> 3 × 10¹⁹ Hz", use: "Cancer treatment, sterilisation", hazard: "Severe cell damage, radiation sickness" },
 ];

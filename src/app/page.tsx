@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Ruler, Move, ArrowRight, Weight, Zap, StretchHorizontal,
   Waves, Layers, Plug, CircuitBoard, Atom,
@@ -8,7 +8,8 @@ import {
   ChevronUp, ChevronRight, RotateCcw, CheckCircle2,
   AlertTriangle, GraduationCap, Search, Sparkles, Target,
   Copy, Check, Menu, X, Flame, Timer,
-  ListChecks, Trophy
+  ListChecks, Trophy, Printer, Shield, Video,
+  FileText, GripVertical, XCircle, AlertOctagon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -20,6 +21,9 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import {
   topics,
   examTips,
@@ -31,32 +35,507 @@ import {
   type Definition,
 } from "@/lib/physics-data";
 
+// ─── Extended types for new data (graceful fallback) ───
+interface ExamTrap {
+  trap: string;
+  solution: string;
+}
+
+interface ExamTrapCategory {
+  category: string;
+  traps: ExamTrap[];
+}
+
+interface MarkingSchemePoint {
+  point: string;
+  marks?: number;
+}
+
+interface MarkingSchemeAnalysis {
+  category: string;
+  description: string;
+  points: string[];
+  importance?: "high" | "medium" | "low";
+}
+
+interface VideoTutorial {
+  title: string;
+  url: string;
+  channel: string;
+  description?: string;
+  duration?: string;
+}
+
+// ─── Local fallback data for new sections ───
+const examTrapsByCategory: ExamTrapCategory[] = [
+  {
+    category: "Significant Figures & Units",
+    traps: [
+      { trap: "Giving answers to too many or too few significant figures", solution: "Match your SF to the data in the question. If data is given to 3 SF, give your answer to 3 SF (or sometimes 4 SF)" },
+      { trap: "Forgetting to convert units before substituting into formulas", solution: "Always write units next to every value. Convert cm→m, g→kg, km/h→m/s before using formulas" },
+      { trap: "Mixing up unit prefixes (e.g., m = milli vs M = mega)", solution: "Remember: T G M k h da d c m μ n p. Capital = large, lowercase = small" },
+      { trap: "Writing answer without units", solution: "Every numerical answer MUST have units. The only exception is ratios, angles (degrees/radians), and pure numbers" },
+    ],
+  },
+  {
+    category: "Definitions & Key Terms",
+    traps: [
+      { trap: "Writing a vague description instead of a precise definition", solution: "Learn exact syllabus definitions word-for-word. Key terms like 'rate of change', 'per unit', 'resultant' carry marks" },
+      { trap: "Confusing scalar and vector quantities", solution: "Remember: vectors have BOTH magnitude AND direction. Force, velocity, displacement are vectors. Energy, speed, distance are scalars" },
+      { trap: "Mixing up systematic and random errors", solution: "Systematic = same error every time (zero error, calibration). Random = different error each time (reading, reaction time)" },
+    ],
+  },
+  {
+    category: "Forces & Motion",
+    traps: [
+      { trap: "Forgetting Newton's Third Law pairs act on DIFFERENT objects", solution: "The reaction to weight does NOT act upwards on the object — it acts on the Earth. Weight and normal force are NOT a 3rd law pair" },
+      { trap: "Confusing mass and weight in calculations", solution: "Mass (kg) is constant. Weight (N) = mg. On the Moon, weight changes but mass stays the same" },
+      { trap: "Not defining a positive direction in vector problems", solution: "Always write 'taking right as positive' or 'taking upward as positive'. Apply signs consistently" },
+      { trap: "Using F = ma when mass is NOT constant (e.g., rocket)", solution: "Use F = dp/dt for changing mass. F = ma only when mass is constant" },
+    ],
+  },
+  {
+    category: "Energy & Work",
+    traps: [
+      { trap: "Forgetting that work done can be negative", solution: "If force opposes motion (friction), work done by that force is negative. W = Fd cos θ where θ > 90° gives negative work" },
+      { trap: "Assuming all collisions are elastic", solution: "Unless stated 'perfectly elastic', assume energy may be lost. Always check: does total KE before = total KE after?" },
+      { trap: "Using GPE = mgh without checking h is the VERTICAL height", solution: "h must be the vertical height difference, not the distance along a slope" },
+    ],
+  },
+  {
+    category: "Waves & Interference",
+    traps: [
+      { trap: "Confusing intensity and amplitude relationship", solution: "Intensity ∝ amplitude². Doubling amplitude gives 4× intensity" },
+      { trap: "Forgetting that stationary waves do NOT transfer energy", solution: "Standing waves store energy in nodes/antinodes. Energy oscillates but net transfer = 0" },
+      { trap: "Using wrong formula for two-source vs grating interference", solution: "Two slits: w = λD/s (fringe spacing). Grating: d sin θ = nλ (maxima positions). These are DIFFERENT formulas" },
+    ],
+  },
+  {
+    category: "Electricity",
+    traps: [
+      { trap: "Confusing EMF and potential difference (p.d.)", solution: "EMF is the total energy per coulomb from the source (includes internal resistance). p.d. = energy per coulomb across a component" },
+      { trap: "Using V = IR without considering internal resistance", solution: "Terminal p.d. = EMF − Ir. The voltmeter reading is V, not EMF (unless I = 0)" },
+      { trap: "Getting series/parallel resistance rules wrong", solution: "Series: R_total = R₁ + R₂ + ... Parallel: 1/R_total = 1/R₁ + 1/R₂ + ..." },
+    ],
+  },
+  {
+    category: "Quantum & Nuclear",
+    traps: [
+      { trap: "Confusing photon energy and electron energy levels", solution: "Photon energy E = hf = hc/λ. An electron transitions between DISCRETE energy levels, absorbing/emitting a photon" },
+      { trap: "Using the wrong formula for photoelectric effect", solution: "hf = φ + KE_max. If hf < φ, no photoelectrons are emitted regardless of intensity. KE depends on frequency, not intensity" },
+      { trap: "Forgetting that activity A = λN, not A = λ/N", solution: "Activity = decay constant × number of nuclei remaining. More nuclei = higher activity" },
+    ],
+  },
+];
+
+const markingSchemeAnalysis: MarkingSchemeAnalysis[] = [
+  {
+    category: "Paper 1: Multiple Choice (40 marks, 1 hour)",
+    description: "40 MCQs covering all AS topics. Each worth 1 mark. Average time per question: 1.5 minutes.",
+    importance: "high",
+    points: [
+      "Read the FULL question and ALL options before answering",
+      "Eliminate obviously wrong answers first (usually 2 can be dismissed quickly)",
+      "Check units: if options differ only in units, you likely made a unit conversion error in your calc",
+      "For definition questions, look for the option with precise physics terminology (per unit, rate of change)",
+      "Graph questions often test 'what does the gradient/area represent' — know these for every graph type",
+      "If unsure, NEVER leave blank — there is no negative marking",
+      "Watch for 'NOT' questions — you need the FALSE statement",
+      "Common trick: answer that's true but doesn't answer the question asked",
+      "Numerical MCQs: work backwards from the options if the direct calculation is complex",
+      "SI prefixes: always check if answer needs to be in standard form",
+    ],
+  },
+  {
+    category: "Paper 2: Structured Questions (60 marks, 2 hours)",
+    description: "Section A (variable marks) and Section B (20 marks). Show all working for method marks.",
+    importance: "high",
+    points: [
+      "Show EVERY step of working: formula → substitution → calculation. Method marks are awarded even with wrong final answer",
+      "State formula in words or symbols BEFORE substituting values",
+      "Include units at every substitution step, not just the final answer",
+      "For 'show that' questions: you MUST show the working leading to the given answer, not just state it",
+      "Definition questions require precise wording from the syllabus — partial answers get partial marks",
+      "Graph questions: label axes with quantity AND unit, use at least half the graph paper, sharp pencil for points",
+      "For line of best fit: equal points above and below, large triangle for gradient calculation",
+      "Error analysis: always comment on the LARGEST source of uncertainty first",
+      "Sketch graphs: label key features (intercepts, maxima, asymptotes) even if shape is approximate",
+      "Time management: ~1.5 min per mark. Don't spend 15 min on a 3-mark question",
+    ],
+  },
+  {
+    category: "Definitions: How Marks Are Awarded",
+    description: "Definitions typically carry 1-2 marks. Examiners look for specific key terms.",
+    importance: "high",
+    points: [
+      "Use the exact syllabus definition where possible",
+      "Key phrases that earn marks: 'per unit time', 'rate of change of', 'per unit mass', 'product of'",
+      "1-mark definitions: a single precise statement",
+      "2-mark definitions: need two distinct physics ideas (e.g., define + condition)",
+      "For 'define scalar/vector': always include 'has/does not have direction'",
+      "Do NOT use examples as definitions (e.g., 'weight is like when you stand on a scale')",
+      "Common definitions to memorize: pressure, density, stress, strain, Young's modulus, momentum, impulse, work done, power, e.m.f., potential difference",
+    ],
+  },
+  {
+    category: "Calculation Questions: Mark Allocation",
+    description: "Understanding how calculation marks are split helps you maximize scores.",
+    importance: "medium",
+    points: [
+      "Typically: 1 mark for correct formula + 1 mark for substitution + 1 mark for final answer with units",
+      "3-mark calculations: formula (1) + substitution with correct values (1) + answer with correct SF and units (1)",
+      "4-mark calculations: often includes an intermediate step or algebraic rearrangement",
+      "If you make an arithmetic error but show correct method, you typically lose only 1 mark",
+      "Always quote final answer to same or one more SF than the least precise data given",
+      "If question gives data to 2 SF, give answer to 2 or 3 SF (never 4 or more)",
+      "For powers of 10: use standard form (not e.g., 50000 → write 5.0 × 10⁴)",
+    ],
+  },
+  {
+    category: "Practical & Graph Skills",
+    description: "Papers often include questions about experimental techniques and data analysis.",
+    importance: "medium",
+    points: [
+      "Know how to measure with: ruler, vernier caliper (±0.05mm), micrometer (±0.005mm), stopwatch",
+      "Repeated readings: take at least 3 and calculate a mean to improve precision",
+      "Identifying uncertainty: look for the measurement with largest fractional uncertainty",
+      "Improvements must be SPECIFIC: 'use a more sensitive balance' not 'be more careful'",
+      "Control variables: state WHAT must be constant and WHY it affects the results",
+      "For timing experiments: measure over a longer distance/time to reduce % uncertainty",
+      "When describing an experiment: include apparatus, method, measurements to take, and how to analyse data",
+    ],
+  },
+  {
+    category: "Quality of Response (Q) Marks",
+    description: "Some questions have a 'Q' mark for the quality of written communication.",
+    importance: "medium",
+    points: [
+      "Q marks reward clear, logical, structured answers",
+      "Use paragraphs with clear physics arguments",
+      "Link ideas together: cause → effect → consequence",
+      "Use correct scientific terminology throughout",
+      "Avoid vague language: 'it goes up' → 'the velocity increases in the positive direction'",
+      "Address ALL parts of the question — a Q-mark question typically has multiple components",
+    ],
+  },
+];
+
+const videoTutorialsByTopic: Record<string, VideoTutorial[]> = {
+  "physical-quantities": [
+    { title: "AS Physics: Physical Quantities & Units Complete Revision", url: "https://www.youtube.com/embed/pHfMqyPg0Sw", channel: "Physics Online", description: "Complete coverage of SI units, prefixes, scalars vs vectors, and error analysis", duration: "28:15" },
+    { title: "Uncertainties & Errors Explained", url: "https://www.youtube.com/embed/Xol3CVTVRxA", channel: "Science Shorts", description: "Systematic vs random errors, combining uncertainties, significant figures", duration: "15:42" },
+    { title: "A Level Physics: Prefixes & Units", url: "https://www.youtube.com/embed/8oqYgJm_nTc", channel: "Primrose Kitten", description: "SI base units, derived units, converting between prefixes", duration: "12:08" },
+  ],
+  "kinematics": [
+    { title: "SUVAT Equations: Everything You Need to Know", url: "https://www.youtube.com/embed/zuG1YcGdHvM", channel: "Physics Online", description: "All 5 SUVAT equations with worked examples for every exam scenario", duration: "22:30" },
+    { title: "Projectile Motion Masterclass", url: "https://www.youtube.com/embed/Mne_1CSaVbQ", channel: "Science Shorts", description: "Horizontal & vertical components, finding range, max height, time of flight", duration: "18:55" },
+    { title: "Motion Graphs Explained", url: "https://www.youtube.com/embed/4sM_JBNv4Zs", channel: "Cognito", description: "s-t, v-t, and a-t graphs with gradients and areas clearly explained", duration: "12:20" },
+  ],
+  "dynamics": [
+    { title: "Newton's Laws of Motion - AS Physics", url: "https://www.youtube.com/embed/H3CyoOZV5gI", channel: "Physics Online", description: "All three laws with real-world examples and exam questions", duration: "25:10" },
+    { title: "Momentum & Collisions Complete Guide", url: "https://www.youtube.com/embed/NnK9YUCcGJA", channel: "Science Shorts", description: "Conservation of momentum, elastic vs inelastic collisions, impulse", duration: "20:00" },
+    { title: "F=ma & Connected Particles", url: "https://www.youtube.com/embed/aIghBwM9S2I", channel: "DrPhysicsA", description: "Newton's Second Law applied to lifts, pulleys, and connected objects", duration: "19:45" },
+  ],
+  "forces": [
+    { title: "Moments & Equilibrium", url: "https://www.youtube.com/embed/fT1nAUkNB6k", channel: "Physics Online", description: "Principle of moments, couples, centre of gravity, equilibrium conditions", duration: "19:30" },
+    { title: "Density & Pressure in Fluids", url: "https://www.youtube.com/embed/3RXGpBnMw8I", channel: "Cognito", description: "Hydrostatic pressure, upthrust, Archimedes' principle, hydraulic systems", duration: "14:15" },
+    ],
+  "work-energy": [
+    { title: "Work, Energy & Power Complete Revision", url: "https://www.youtube.com/embed/7K2M_qSMB-o", channel: "Physics Online", description: "W = Fs, KE, GPE, conservation of energy, efficiency, P = Fv", duration: "24:45" },
+    { title: "Hooke's Law & Elastic Energy", url: "https://www.youtube.com/embed/ph3cGCYjNUE", channel: "Science Shorts", description: "F = kx, EPE = ½kx², force-extension graphs, energy stored", duration: "16:30" },
+  ],
+  "deformation": [
+    { title: "Stress, Strain & Young's Modulus", url: "https://www.youtube.com/embed/G2c0zlirf_w", channel: "Physics Online", description: "Definitions, calculations, experiment to determine Young's modulus", duration: "21:00" },
+    { title: "Force-Extension & Stress-Strain Graphs", url: "https://www.youtube.com/embed/dQRGbk_MpEE", channel: "Cognito", description: "Limit of proportionality, elastic limit, UTS, brittle vs ductile materials", duration: "17:20" },
+  ],
+  "waves": [
+    { title: "Waves Complete Revision - AS Physics", url: "https://www.youtube.com/embed/xETQlcMF3oQ", channel: "Physics Online", description: "v = fλ, transverse vs longitudinal, EM spectrum, amplitude & frequency", duration: "26:30" },
+    { title: "The Doppler Effect & Polarization", url: "https://www.youtube.com/embed/8MX_3WTMR6o", channel: "Science Shorts", description: "Doppler formula, Malus's law, evidence for transverse waves", duration: "18:00" },
+  ],
+  "superposition": [
+    { title: "Superposition & Interference", url: "https://www.youtube.com/embed/rUDsLz9jKC8", channel: "Physics Online", description: "Standing waves, diffraction, two-source interference, path difference", duration: "28:00" },
+    { title: "Diffraction Gratings & Young's Slits", url: "https://www.youtube.com/embed/oViYJbLGEws", channel: "Cognito", description: "d sin θ = nλ, fringe spacing, maximum orders, coherence", duration: "15:45" },
+  ],
+  "electricity": [
+    { title: "Current, EMF & Internal Resistance", url: "https://www.youtube.com/embed/V746K8nOcSs", channel: "Physics Online", description: "I = Q/t, V = W/Q, EMF vs p.d., Kirchhoff's laws, resistivity", duration: "23:30" },
+    { title: "DC Circuits Complete Guide", url: "https://www.youtube.com/embed/JR1tHdL0vzE", channel: "Science Shorts", description: "Series & parallel, potential dividers, sensor circuits, I-V characteristics", duration: "20:15" },
+  ],
+  "particle-physics": [
+    { title: "Particle Physics - AS Level Complete", url: "https://www.youtube.com/embed/Ao3lSD7qYbc", channel: "Physics Online", description: "Fundamental particles, quarks, leptons, conservation laws, Feynman diagrams", duration: "27:00" },
+    { title: "Photoelectric Effect & Energy Levels", url: "https://www.youtube.com/embed/GR1t8bm_cXY", channel: "Cognito", description: "hf = φ + KE_max, discrete energy levels, emission & absorption spectra", duration: "19:30" },
+  ],
+  "nuclear-physics": [
+    { title: "Nuclear Physics - Radioactive Decay Complete", url: "https://www.youtube.com/embed/cSq61dkqqPU", channel: "Physics Online", description: "Activity, decay constant, half-life, exponential decay, nuclear equations", duration: "25:00" },
+    { title: "Nuclear Fission, Fusion & Binding Energy", url: "https://www.youtube.com/embed/0r4WpJnFWA0", channel: "Science Shorts", description: "Mass defect, E = Δmc², binding energy per nucleon, fission vs fusion", duration: "18:30" },
+  ],
+};
+
 // ─── Icon mapping ───
 const iconMap: Record<string, React.ElementType> = {
   Ruler, Move, ArrowRight, Weight, Zap, StretchHorizontal,
   Waves, Layers, Plug, CircuitBoard, Atom,
 };
 
+// ─── Topic color mapping ───
+const colorClasses: Record<string, { bg: string; text: string; border: string; light: string }> = {
+  emerald: { bg: "bg-emerald-100 dark:bg-emerald-950/50", text: "text-emerald-700 dark:text-emerald-300", border: "border-emerald-200 dark:border-emerald-800", light: "bg-emerald-50 dark:bg-emerald-950/30" },
+  amber: { bg: "bg-amber-100 dark:bg-amber-950/50", text: "text-amber-700 dark:text-amber-300", border: "border-amber-200 dark:border-amber-800", light: "bg-amber-50 dark:bg-amber-950/30" },
+  rose: { bg: "bg-rose-100 dark:bg-rose-950/50", text: "text-rose-700 dark:text-rose-300", border: "border-rose-200 dark:border-rose-800", light: "bg-rose-50 dark:bg-rose-950/30" },
+  violet: { bg: "bg-violet-100 dark:bg-violet-950/50", text: "text-violet-700 dark:text-violet-300", border: "border-violet-200 dark:border-violet-800", light: "bg-violet-50 dark:bg-violet-950/30" },
+  orange: { bg: "bg-orange-100 dark:bg-orange-950/50", text: "text-orange-700 dark:text-orange-300", border: "border-orange-200 dark:border-orange-800", light: "bg-orange-50 dark:bg-orange-950/30" },
+  teal: { bg: "bg-teal-100 dark:bg-teal-950/50", text: "text-teal-700 dark:text-teal-300", border: "border-teal-200 dark:border-teal-800", light: "bg-teal-50 dark:bg-teal-950/30" },
+  cyan: { bg: "bg-cyan-100 dark:bg-cyan-950/50", text: "text-cyan-700 dark:text-cyan-300", border: "border-cyan-200 dark:border-cyan-800", light: "bg-cyan-50 dark:bg-cyan-950/30" },
+  fuchsia: { bg: "bg-fuchsia-100 dark:bg-fuchsia-950/50", text: "text-fuchsia-700 dark:text-fuchsia-300", border: "border-fuchsia-200 dark:border-fuchsia-800", light: "bg-fuchsia-50 dark:bg-fuchsia-950/30" },
+};
+
+const getColorStyle = (color: string) => colorClasses[color] || colorClasses.emerald;
+
+// ─── Print System ───
+function PrintDialog({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [mode, setMode] = useState<"single" | "batch" | "custom">("custom");
+  const [selectedTopics, setSelectedTopics] = useState<Set<string>>(
+    new Set(topics.map((t) => t.id))
+  );
+  const [selectedSections, setSelectedSections] = useState<Set<string>>(
+    new Set(["formulas", "definitions", "exam-tips"])
+  );
+
+  const toggleTopic = (id: string) => {
+    const next = new Set(selectedTopics);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedTopics(next);
+  };
+
+  const toggleSection = (id: string) => {
+    const next = new Set(selectedSections);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedSections(next);
+  };
+
+  const selectAllTopics = () => setSelectedTopics(new Set(topics.map((t) => t.id)));
+  const deselectAllTopics = () => setSelectedTopics(new Set());
+  const selectAllSections = () => setSelectedSections(new Set(["formulas", "definitions", "exam-tips", "exam-traps", "notes"]));
+  const deselectAllSections = () => setSelectedSections(new Set());
+
+  const handlePrint = useCallback(() => {
+    const printArea = document.getElementById("print-area");
+    if (!printArea) return;
+
+    let html = "";
+    const selTopics = topics.filter((t) => selectedTopics.has(t.id));
+
+    selTopics.forEach((topic, tIdx) => {
+      const tc = getColorStyle(topic.color);
+      html += `<div class="print-page-break" ${tIdx === 0 ? 'style="break-after: auto;"' : ""}>`;
+      html += `<div class="print-section-header" style="color: #333;">${topic.number}. ${topic.title}</div>`;
+
+      // Notes
+      if (selectedSections.has("notes")) {
+        html += `<div class="print-subsection-header">Notes</div>`;
+        topic.subtopics.forEach((sub) => {
+          html += `<div class="print-card"><strong>${sub.title}</strong>`;
+          sub.content.forEach((p) => {
+            html += `<p style="margin: 3px 0; font-size: 10pt;">${p}</p>`;
+          });
+          if (sub.keyPoints?.length) {
+            html += `<p style="margin-top: 4px;"><strong>Key Points:</strong></p><ul>`;
+            sub.keyPoints.forEach((kp) => {
+              html += `<li style="font-size: 10pt;">${kp}</li>`;
+            });
+            html += `</ul>`;
+          }
+          html += `</div>`;
+        });
+      }
+
+      // Formulas
+      if (selectedSections.has("formulas")) {
+        html += `<div class="print-subsection-header">Formulas</div>`;
+        topic.formulas.forEach((f) => {
+          html += `<div class="print-formula"><strong>${f.name}:</strong> ${f.formula}`;
+          if (f.units) html += ` <span class="print-badge">${f.units}</span>`;
+          html += `</div>`;
+        });
+      }
+
+      // Definitions
+      if (selectedSections.has("definitions")) {
+        html += `<div class="print-subsection-header">Definitions</div>`;
+        topic.definitions.forEach((d) => {
+          html += `<div class="print-card"><strong>${d.term}:</strong> ${d.definition}</div>`;
+        });
+      }
+
+      // Exam Tips
+      if (selectedSections.has("exam-tips") && topic.examTips?.length) {
+        html += `<div class="print-subsection-header">Exam Tips</div>`;
+        topic.examTips.forEach((tip) => {
+          html += `<div class="print-tip">⚠ ${tip}</div>`;
+        });
+      }
+
+      html += `</div>`;
+    });
+
+    // Exam Traps
+    if (selectedSections.has("exam-traps")) {
+      html += `<div class="print-page-break"><div class="print-section-header" style="color: #d00;">Exam Traps to Avoid</div>`;
+      examTrapsByCategory.forEach((cat) => {
+        html += `<div class="print-subsection-header">${cat.category}</div>`;
+        cat.traps.forEach((t) => {
+          html += `<div class="print-trap"><strong>Trap:</strong> ${t.trap}<br/><strong>Solution:</strong> ${t.solution}</div>`;
+        });
+      });
+      html += `</div>`;
+    }
+
+    // Marking Scheme
+    if (selectedSections.has("marking-scheme")) {
+      html += `<div class="print-page-break"><div class="print-section-header" style="color: #333;">Marking Scheme Analysis</div>`;
+      markingSchemeAnalysis.forEach((ms) => {
+        html += `<div class="print-card"><strong>${ms.category}</strong><br/><em>${ms.description}</em><ol>`;
+        ms.points.forEach((p) => {
+          html += `<li style="font-size: 10pt; margin: 2px 0;">${p}</li>`;
+        });
+        html += `</ol></div>`;
+      });
+      html += `</div>`;
+    }
+
+    printArea.innerHTML = `
+      <div class="print-header">AS Level Physics 9702 — Revision Notes — Cambridge International</div>
+      ${html}
+      <div class="print-page-number">Page -</div>
+    `;
+    window.print();
+  }, [selectedTopics, selectedSections]);
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Printer className="h-5 w-5" />
+            Print Revision Notes
+          </DialogTitle>
+          <DialogDescription>Choose what to print — optimized for A4 paper</DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Print Mode Selection */}
+          <div className="flex gap-2">
+            {(["single", "batch", "custom"] as const).map((m) => (
+              <Button
+                key={m}
+                variant={mode === m ? "default" : "outline"}
+                size="sm"
+                className="flex-1"
+                onClick={() => setMode(m)}
+              >
+                {m === "single" ? "Current Tab" : m === "batch" ? "Print All" : "Custom"}
+              </Button>
+            ))}
+          </div>
+
+          {/* Topics Selection (for single & custom) */}
+          {(mode === "single" || mode === "custom") && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-semibold text-sm">Topics</h4>
+                <div className="flex gap-2">
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={selectAllTopics}>All</Button>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={deselectAllTopics}>None</Button>
+                </div>
+              </div>
+              <div className="max-h-48 overflow-y-auto rounded-md border p-2 space-y-1 custom-scrollbar">
+                {topics.map((t) => {
+                  const tc = getColorStyle(t.color);
+                  return (
+                    <label key={t.id} className="flex items-center gap-2 p-1 rounded hover:bg-muted/50 cursor-pointer">
+                      <Checkbox
+                        checked={selectedTopics.has(t.id)}
+                        onCheckedChange={() => toggleTopic(t.id)}
+                      />
+                      <span className="text-sm flex-1">{t.number}. {t.title}</span>
+                      <Badge variant="outline" className="text-xs">{t.formulas.length}F</Badge>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Sections Selection */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-sm">Sections to Include</h4>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={selectAllSections}>All</Button>
+                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={deselectAllSections}>None</Button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: "notes", label: "Notes", icon: BookOpen },
+                { id: "formulas", label: "Formulas", icon: Calculator },
+                { id: "definitions", label: "Definitions", icon: Brain },
+                { id: "exam-tips", label: "Exam Tips", icon: Lightbulb },
+                { id: "exam-traps", label: "Exam Traps", icon: AlertOctagon },
+                { id: "marking-scheme", label: "Marking Scheme", icon: FileText },
+              ].map((s) => (
+                <label key={s.id} className="flex items-center gap-2 p-2 rounded-md border cursor-pointer hover:bg-muted/50">
+                  <Checkbox
+                    checked={selectedSections.has(s.id)}
+                    onCheckedChange={() => toggleSection(s.id)}
+                  />
+                  <s.icon className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-sm">{s.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter className="flex gap-2 sm:gap-0">
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <Button onClick={handlePrint} disabled={selectedTopics.size === 0 && mode !== "batch"}>
+            <Printer className="h-4 w-4 mr-2" />
+            Print ({selectedTopics.size} topics, {selectedSections.size} sections)
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ─── Countdown Timer ───
 function ExamCountdown() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const examDate = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    d.setHours(9, 0, 0, 0);
+    return d;
+  }, []);
 
   useEffect(() => {
-    // Exam in 3 days from now
-    const examDate = new Date();
-    examDate.setDate(examDate.getDate() + 3);
-    examDate.setHours(9, 0, 0, 0);
-
     const timer = setInterval(() => {
-      const now = new Date();
-      const diff = examDate.getTime() - now.getTime();
-
+      const diff = examDate.getTime() - Date.now();
       if (diff <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
         clearInterval(timer);
         return;
       }
-
       setTimeLeft({
         days: Math.floor(diff / (1000 * 60 * 60 * 24)),
         hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
@@ -64,9 +543,8 @@ function ExamCountdown() {
         seconds: Math.floor((diff % (1000 * 60)) / 1000),
       });
     }, 1000);
-
     return () => clearInterval(timer);
-  }, []);
+  }, [examDate]);
 
   return (
     <div className="flex gap-3 sm:gap-4 justify-center">
@@ -82,9 +560,7 @@ function ExamCountdown() {
               {String(item.value).padStart(2, "0")}
             </div>
           </div>
-          <div className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">
-            {item.label}
-          </div>
+          <div className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">{item.label}</div>
         </div>
       ))}
     </div>
@@ -94,21 +570,20 @@ function ExamCountdown() {
 // ─── Topic Card (Dashboard) ───
 function TopicCard({ topic, onClick }: { topic: Topic; onClick: () => void }) {
   const Icon = iconMap[topic.icon] || BookOpen;
+  const tc = getColorStyle(topic.color);
+  const trapCount = topic.examTips?.length || 0;
+
   return (
-    <Card
-      className="cursor-pointer hover:shadow-lg hover:border-primary/30 transition-all duration-200 group"
-      onClick={onClick}
-    >
+    <Card className="cursor-pointer hover:shadow-lg hover:border-primary/30 transition-all duration-200 group" onClick={onClick}>
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-start gap-3 sm:gap-4">
-          <div className={`rounded-lg p-2 sm:p-3 bg-primary/10 text-primary shrink-0`}>
+          <div className={`rounded-lg p-2 sm:p-3 ${tc.bg} ${tc.text} shrink-0`}>
             <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <Badge variant="secondary" className="text-xs shrink-0">
-                Ch {topic.number}
-              </Badge>
+              <Badge variant="secondary" className="text-xs shrink-0">{topic.number}</Badge>
+              <span className="text-[10px] sm:text-xs text-muted-foreground">§{topic.number}</span>
             </div>
             <h3 className="font-semibold text-sm sm:text-base truncate">{topic.title}</h3>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -126,13 +601,22 @@ function TopicCard({ topic, onClick }: { topic: Topic; onClick: () => void }) {
 function DashboardSection({ onNavigateToTopic }: { onNavigateToTopic: (topicId: string) => void }) {
   const totalFormulas = topics.reduce((sum, t) => sum + t.formulas.length, 0);
   const totalDefinitions = topics.reduce((sum, t) => sum + t.definitions.length, 0);
-  const totalSubtopics = topics.reduce((sum, t) => sum + t.subtopics.length, 0);
+  const totalTraps = examTrapsByCategory.reduce((sum, c) => sum + c.traps.length, 0);
 
   const stats = [
     { label: "Topics", value: topics.length, icon: BookOpen, color: "text-primary" },
-    { label: "Subtopics", value: totalSubtopics, icon: ListChecks, color: "text-amber-600 dark:text-amber-400" },
     { label: "Formulas", value: totalFormulas, icon: Calculator, color: "text-rose-600 dark:text-rose-400" },
     { label: "Definitions", value: totalDefinitions, icon: Brain, color: "text-violet-600 dark:text-violet-400" },
+    { label: "Exam Traps", value: totalTraps, icon: AlertOctagon, color: "text-orange-600 dark:text-orange-400" },
+  ];
+
+  const quickAccess = [
+    { label: "Flashcards", icon: Brain, tab: "definitions", desc: "80+ definitions" },
+    { label: "Formula Sheet", icon: Calculator, tab: "formulas", desc: "60+ formulas" },
+    { label: "Exam Traps", icon: Shield, tab: "exam-traps", desc: "Common pitfalls" },
+    { label: "Marking Scheme", icon: FileText, tab: "marking-scheme", desc: "P1 & P2 analysis" },
+    { label: "Video Tutorials", icon: Video, tab: "videos", desc: "Topic by topic" },
+    { label: "Reference Data", icon: Sparkles, tab: "reference", desc: "Constants & tables" },
   ];
 
   return (
@@ -175,7 +659,29 @@ function DashboardSection({ onNavigateToTopic }: { onNavigateToTopic: (topicId: 
         })}
       </div>
 
-      {/* Quick Tips */}
+      {/* Quick Access */}
+      <div>
+        <h2 className="text-lg sm:text-xl font-bold mb-4 flex items-center gap-2">
+          <GripVertical className="h-5 w-5 text-primary" />
+          Quick Access
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {quickAccess.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Card key={item.tab} className="cursor-pointer hover:shadow-md hover:border-primary/30 transition-all" onClick={() => onNavigateToTopic(item.tab)}>
+                <CardContent className="p-4 text-center">
+                  <Icon className="h-6 w-6 mx-auto mb-2 text-primary" />
+                  <h3 className="font-semibold text-sm">{item.label}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Study Plan */}
       <Card className="border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20">
         <CardContent className="p-5">
           <div className="flex items-center gap-2 mb-3">
@@ -184,14 +690,12 @@ function DashboardSection({ onNavigateToTopic }: { onNavigateToTopic: (topicId: 
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
             {[
-              { day: "Day 1", title: "Master Fundamentals", desc: "Review ALL formulas & definitions. Focus on Chapters 1-6. Do past paper MCQs." },
-              { day: "Day 2", title: "Advanced Topics", desc: "Cover Chapters 7-11. Practice graph skills. Work through structured questions." },
+              { day: "Day 1", title: "Master Fundamentals", desc: "Review ALL formulas & definitions. Focus on Topics 1-6. Do past paper MCQs." },
+              { day: "Day 2", title: "Advanced Topics", desc: "Cover Topics 7-11. Practice graph skills. Work through structured questions." },
               { day: "Day 3", title: "Full Practice", desc: "Complete 2+ full past papers timed. Review mark schemes. Sleep well!" },
             ].map((d) => (
               <div key={d.day} className="space-y-1">
-                <Badge variant="secondary" className="bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200">
-                  {d.day}
-                </Badge>
+                <Badge variant="secondary" className="bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200">{d.day}</Badge>
                 <h4 className="font-semibold text-sm">{d.title}</h4>
                 <p className="text-xs text-muted-foreground">{d.desc}</p>
               </div>
@@ -216,7 +720,7 @@ function DashboardSection({ onNavigateToTopic }: { onNavigateToTopic: (topicId: 
   );
 }
 
-// ─── Topics Section (with Notes) ───
+// ─── Notes Section ───
 function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedTopic, setExpandedTopic] = useState<string | null>(initialTopicId || null);
@@ -235,25 +739,17 @@ function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
     <div className="space-y-4">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search topics, subtopics, concepts..."
-          className="pl-10"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <Input placeholder="Search topics, subtopics, concepts..." className="pl-10" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
       </div>
 
       {filteredTopics.length === 0 && (
-        <Card>
-          <CardContent className="p-8 text-center text-muted-foreground">
-            No topics found for &quot;{searchQuery}&quot;
-          </CardContent>
-        </Card>
+        <Card><CardContent className="p-8 text-center text-muted-foreground">No topics found for &quot;{searchQuery}&quot;</CardContent></Card>
       )}
 
       <div className="space-y-3">
         {filteredTopics.map((topic) => {
           const Icon = iconMap[topic.icon] || BookOpen;
+          const tc = getColorStyle(topic.color);
           const isExpanded = expandedTopic === topic.id;
 
           return (
@@ -263,48 +759,35 @@ function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
                   className="w-full p-4 sm:p-5 flex items-center gap-3 sm:gap-4 text-left hover:bg-muted/50 transition-colors rounded-lg"
                   onClick={() => setExpandedTopic(isExpanded ? null : topic.id)}
                 >
-                  <div className="rounded-lg p-2 sm:p-3 bg-primary/10 text-primary shrink-0">
+                  <div className={`rounded-lg p-2 sm:p-3 ${tc.bg} ${tc.text} shrink-0`}>
                     <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <Badge variant="secondary" className="text-xs shrink-0">
-                        Ch {topic.number}
-                      </Badge>
+                      <Badge variant="secondary" className="text-xs shrink-0">§{topic.number}</Badge>
                       <span className="text-xs text-muted-foreground">
                         {topic.formulas.length} formulas · {topic.definitions.length} definitions
                       </span>
                     </div>
                     <h3 className="font-semibold text-sm sm:text-base">{topic.title}</h3>
                   </div>
-                  {isExpanded ? (
-                    <ChevronUp className="h-5 w-5 text-muted-foreground shrink-0" />
-                  ) : (
-                    <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0" />
-                  )}
+                  {isExpanded ? <ChevronUp className="h-5 w-5 text-muted-foreground shrink-0" /> : <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0" />}
                 </button>
 
                 {isExpanded && (
                   <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-4 border-t">
-                    {/* Subtopics */}
                     <Accordion type="multiple" className="pt-3">
                       {topic.subtopics.map((sub, idx) => (
                         <AccordionItem key={idx} value={`${topic.id}-${idx}`}>
-                          <AccordionTrigger className="text-sm sm:text-base font-medium">
-                            {sub.title}
-                          </AccordionTrigger>
+                          <AccordionTrigger className="text-sm sm:text-base font-medium">{sub.title}</AccordionTrigger>
                           <AccordionContent>
                             <div className="space-y-3 pl-1">
                               {sub.content.map((paragraph, pIdx) => (
-                                <p key={pIdx} className="text-sm leading-relaxed text-muted-foreground">
-                                  {paragraph}
-                                </p>
+                                <p key={pIdx} className="text-sm leading-relaxed text-muted-foreground">{paragraph}</p>
                               ))}
                               {sub.keyPoints && (
                                 <div className="mt-3 p-3 bg-primary/5 rounded-lg border border-primary/10">
-                                  <h4 className="text-xs font-bold text-primary mb-2 uppercase tracking-wider">
-                                    Key Points
-                                  </h4>
+                                  <h4 className="text-xs font-bold text-primary mb-2 uppercase tracking-wider">Key Points</h4>
                                   <ul className="space-y-1.5">
                                     {sub.keyPoints.map((point, kIdx) => (
                                       <li key={kIdx} className="text-sm flex items-start gap-2">
@@ -321,11 +804,8 @@ function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
                       ))}
                     </Accordion>
 
-                    {/* Quick Formulas for this topic */}
                     <div className="p-3 bg-muted/50 rounded-lg">
-                      <h4 className="text-xs font-bold uppercase tracking-wider mb-2 text-muted-foreground">
-                        Key Formulas in This Topic
-                      </h4>
+                      <h4 className="text-xs font-bold uppercase tracking-wider mb-2 text-muted-foreground">Key Formulas in This Topic</h4>
                       <div className="grid sm:grid-cols-2 gap-2">
                         {topic.formulas.slice(0, 4).map((f, fIdx) => (
                           <div key={fIdx} className="flex items-center gap-2 text-sm">
@@ -334,25 +814,20 @@ function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
                           </div>
                         ))}
                         {topic.formulas.length > 4 && (
-                          <span className="text-xs text-muted-foreground">
-                            +{topic.formulas.length - 4} more formulas (see Formula Sheet tab)
-                          </span>
+                          <span className="text-xs text-muted-foreground">+{topic.formulas.length - 4} more formulas (see Formula Sheet tab)</span>
                         )}
                       </div>
                     </div>
 
-                    {/* Exam Tips for this topic */}
                     {topic.examTips && topic.examTips.length > 0 && (
                       <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800/50">
                         <h4 className="text-xs font-bold uppercase tracking-wider mb-2 text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                          <AlertTriangle className="h-3 w-3" />
-                          Exam Tips
+                          <AlertTriangle className="h-3 w-3" /> Exam Tips
                         </h4>
                         <ul className="space-y-1">
                           {topic.examTips.map((tip, tIdx) => (
                             <li key={tIdx} className="text-sm text-amber-800 dark:text-amber-300 flex items-start gap-2">
-                              <span className="shrink-0">•</span>
-                              <span>{tip}</span>
+                              <span className="shrink-0">•</span><span>{tip}</span>
                             </li>
                           ))}
                         </ul>
@@ -369,9 +844,13 @@ function TopicsSection({ initialTopicId }: { initialTopicId?: string }) {
   );
 }
 
-// ─── Formula Display Card ───
+// ─── Expandable Formula Card ───
 function FormulaCard({ formula, topicName }: { formula: Formula; topicName: string }) {
+  const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Check for any expandable content
+  const hasDetails = !!(formula.notes || formula.theory || formula.example || formula.whenToUse?.length || formula.commonMistakes?.length);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(`${formula.name}: ${formula.formula}`);
@@ -380,40 +859,90 @@ function FormulaCard({ formula, topicName }: { formula: Formula; topicName: stri
   };
 
   return (
-    <div className="p-3 sm:p-4 rounded-lg border bg-card hover:shadow-sm transition-all group">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="font-semibold text-sm mb-1">{formula.name}</div>
-          <div className="font-mono text-base sm:text-lg text-primary font-bold bg-primary/5 px-3 py-2 rounded-md border border-primary/10">
-            {formula.formula}
+    <div className={`rounded-lg border bg-card hover:shadow-sm transition-all group ${expanded ? "shadow-md border-primary/30" : ""}`}>
+      <button className="w-full text-left p-3 sm:p-4" onClick={() => hasDetails && setExpanded(!expanded)}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold text-sm mb-1.5">{formula.name}</div>
+            <div className="font-mono text-base sm:text-lg text-primary font-bold bg-primary/5 px-3 py-2 rounded-md border border-primary/10">
+              {formula.formula}
+            </div>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {formula.units && <Badge variant="outline" className="text-xs font-mono">{formula.units}</Badge>}
+              {formula.notes && <Badge variant="secondary" className="text-xs">{formula.notes}</Badge>}
+              {formula.theory && <Badge variant="outline" className="text-xs text-primary border-primary/20">📖 Theory</Badge>}
+              {formula.example && <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-200">✏️ Example</Badge>}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {formula.units && (
-              <Badge variant="outline" className="text-xs font-mono">
-                Units: {formula.units}
-              </Badge>
-            )}
-            {formula.notes && (
-              <Badge variant="secondary" className="text-xs">
-                {formula.notes}
-              </Badge>
+          <div className="flex items-center gap-1 shrink-0">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleCopy(); }}
+                    className="p-1.5 rounded-md hover:bg-muted transition-colors opacity-0 group-hover:opacity-100"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{copied ? "Copied!" : "Copy formula"}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            {hasDetails && (
+              expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
         </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={handleCopy}
-                className="p-1.5 rounded-md hover:bg-muted transition-colors opacity-0 group-hover:opacity-100 shrink-0"
-              >
-                {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{copied ? "Copied!" : "Copy formula"}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+      </button>
+
+      {expanded && hasDetails && (
+        <div className="px-3 sm:px-4 pb-3 sm:pb-4 border-t pt-3 formula-expand space-y-3">
+          {formula.theory && (
+            <div className="p-3 bg-primary/5 rounded-lg border border-primary/10">
+              <div className="text-xs font-bold uppercase tracking-wider text-primary mb-1">📖 What this formula does</div>
+              <p className="text-sm leading-relaxed">{formula.theory}</p>
+            </div>
+          )}
+          {formula.example && (
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/20 rounded-lg border border-emerald-200 dark:border-emerald-800/50">
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">✏️ Worked Example</div>
+              <p className="text-sm leading-relaxed whitespace-pre-line">{formula.example}</p>
+            </div>
+          )}
+          {formula.whenToUse && formula.whenToUse.length > 0 && (
+            <div className="p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800/50">
+              <div className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">🎯 When to use</div>
+              <ul className="space-y-1">
+                {formula.whenToUse.map((w, i) => (
+                  <li key={i} className="text-sm flex items-start gap-2">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 mt-0.5 shrink-0" />
+                    <span>{w}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {formula.commonMistakes && formula.commonMistakes.length > 0 && (
+            <div className="p-3 bg-red-50 dark:bg-red-950/20 rounded-lg border border-red-200 dark:border-red-800/50">
+              <div className="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-400 mb-2">⚠️ Common Mistakes</div>
+              <ul className="space-y-1">
+                {formula.commonMistakes.map((m, i) => (
+                  <li key={i} className="text-sm flex items-start gap-2">
+                    <XCircle className="h-3.5 w-3.5 text-red-500 mt-0.5 shrink-0" />
+                    <span>{m}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {formula.notes && !formula.theory && (
+            <div className="p-2.5 bg-muted/50 rounded-md">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Notes: </span>
+              <span className="text-sm">{formula.notes}</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -431,18 +960,11 @@ function FormulaSheetSection() {
 
   const filteredFormulas = useMemo(() => {
     let results = allFormulas;
-
-    if (selectedTopic !== "all") {
-      results = results.filter((f) => f.topicId === selectedTopic);
-    }
-
+    if (selectedTopic !== "all") results = results.filter((f) => f.topicId === selectedTopic);
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      results = results.filter(
-        (f) => f.name.toLowerCase().includes(q) || f.formula.toLowerCase().includes(q) || f.topicName.toLowerCase().includes(q)
-      );
+      results = results.filter((f) => f.name.toLowerCase().includes(q) || f.formula.toLowerCase().includes(q) || f.topicName.toLowerCase().includes(q));
     }
-
     return results;
   }, [allFormulas, selectedTopic, searchQuery]);
 
@@ -451,32 +973,19 @@ function FormulaSheetSection() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search formulas..."
-            className="pl-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <Input placeholder="Search formulas..." className="pl-10" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          <Badge
-            variant={selectedTopic === "all" ? "default" : "outline"}
-            className="cursor-pointer shrink-0"
-            onClick={() => setSelectedTopic("all")}
-          >
-            All ({allFormulas.length})
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1 no-print">
+        <Badge variant={selectedTopic === "all" ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic("all")}>
+          All ({allFormulas.length})
+        </Badge>
+        {topics.map((t) => (
+          <Badge key={t.id} variant={selectedTopic === t.id ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic(t.id)}>
+            §{t.number} ({t.formulas.length})
           </Badge>
-          {topics.map((t) => (
-            <Badge
-              key={t.id}
-              variant={selectedTopic === t.id ? "default" : "outline"}
-              className="cursor-pointer shrink-0"
-              onClick={() => setSelectedTopic(t.id)}
-            >
-              Ch{t.number} ({t.formulas.length})
-            </Badge>
-          ))}
-        </div>
+        ))}
       </div>
 
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -495,32 +1004,18 @@ function FormulaSheetSection() {
 
 // ─── Flashcard Component ───
 function Flashcard({ definition, onPrev, onNext, currentIndex, total }: {
-  definition: Definition;
-  onPrev: () => void;
-  onNext: () => void;
-  currentIndex: number;
-  total: number;
+  definition: Definition; onPrev: () => void; onNext: () => void; currentIndex: number; total: number;
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
 
   return (
     <div className="max-w-lg mx-auto space-y-4">
-      {/* Progress */}
       <div className="flex items-center gap-3">
         <Progress value={((currentIndex + 1) / total) * 100} className="flex-1" />
-        <span className="text-sm text-muted-foreground font-mono">
-          {currentIndex + 1}/{total}
-        </span>
+        <span className="text-sm text-muted-foreground font-mono">{currentIndex + 1}/{total}</span>
       </div>
-
-      {/* Card */}
-      <div
-        className="flashcard-container cursor-pointer"
-        onClick={() => setIsFlipped(!isFlipped)}
-        style={{ minHeight: "220px" }}
-      >
+      <div className="flashcard-container cursor-pointer" onClick={() => setIsFlipped(!isFlipped)} style={{ minHeight: "220px" }}>
         <div className={`flashcard-inner w-full ${isFlipped ? "flipped" : ""}`} style={{ minHeight: "220px" }}>
-          {/* Front - Term */}
           <div className="flashcard-front w-full h-full">
             <Card className="w-full border-2 border-primary/20 hover:border-primary/40 transition-colors" style={{ minHeight: "220px" }}>
               <CardContent className="flex flex-col items-center justify-center p-6 sm:p-8 text-center" style={{ minHeight: "220px" }}>
@@ -530,8 +1025,6 @@ function Flashcard({ definition, onPrev, onNext, currentIndex, total }: {
               </CardContent>
             </Card>
           </div>
-
-          {/* Back - Definition */}
           <div className="flashcard-back w-full h-full absolute inset-0">
             <Card className="w-full border-2 border-primary/40 bg-primary/5" style={{ minHeight: "220px" }}>
               <CardContent className="flex flex-col items-center justify-center p-6 sm:p-8 text-center" style={{ minHeight: "220px" }}>
@@ -543,20 +1036,15 @@ function Flashcard({ definition, onPrev, onNext, currentIndex, total }: {
           </div>
         </div>
       </div>
-
-      {/* Controls */}
       <div className="flex items-center justify-center gap-3">
         <Button variant="outline" size="sm" onClick={onPrev} disabled={currentIndex === 0}>
-          <ChevronRight className="h-4 w-4 rotate-180" />
-          Previous
+          <ChevronRight className="h-4 w-4 rotate-180" /> Previous
         </Button>
         <Button variant="outline" size="sm" onClick={() => setIsFlipped(!isFlipped)}>
-          <RotateCcw className="h-4 w-4" />
-          Flip
+          <RotateCcw className="h-4 w-4" /> Flip
         </Button>
         <Button variant="outline" size="sm" onClick={onNext} disabled={currentIndex === total - 1}>
-          Next
-          <ChevronRight className="h-4 w-4" />
+          Next <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
@@ -578,81 +1066,42 @@ function DefinitionsSection() {
 
   const filteredDefinitions = useMemo(() => {
     let results = allDefinitions;
-
-    if (selectedTopic !== "all") {
-      results = results.filter((d) => d.topicId === selectedTopic);
-    }
-
+    if (selectedTopic !== "all") results = results.filter((d) => d.topicId === selectedTopic);
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      results = results.filter(
-        (d) => d.term.toLowerCase().includes(q) || d.definition.toLowerCase().includes(q)
-      );
+      results = results.filter((d) => d.term.toLowerCase().includes(q) || d.definition.toLowerCase().includes(q));
     }
-
     return results;
   }, [allDefinitions, selectedTopic, searchQuery]);
-
-
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search definitions..."
-            className="pl-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <Input placeholder="Search definitions..." className="pl-10" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
         <div className="flex gap-2">
-          <Button
-            variant={viewMode === "flashcards" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("flashcards")}
-          >
-            <Brain className="h-4 w-4 mr-1" />
-            Flashcards
+          <Button variant={viewMode === "flashcards" ? "default" : "outline"} size="sm" onClick={() => setViewMode("flashcards")}>
+            <Brain className="h-4 w-4 mr-1" /> Flashcards
           </Button>
-          <Button
-            variant={viewMode === "list" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("list")}
-          >
-            <ListChecks className="h-4 w-4 mr-1" />
-            List
+          <Button variant={viewMode === "list" ? "default" : "outline"} size="sm" onClick={() => setViewMode("list")}>
+            <ListChecks className="h-4 w-4 mr-1" /> List
           </Button>
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        <Badge
-          variant={selectedTopic === "all" ? "default" : "outline"}
-          className="cursor-pointer shrink-0"
-          onClick={() => setSelectedTopic("all")}
-        >
-          All ({allDefinitions.length})
-        </Badge>
+      <div className="flex gap-2 overflow-x-auto pb-1 no-print">
+        <Badge variant={selectedTopic === "all" ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic("all")}>All ({allDefinitions.length})</Badge>
         {topics.map((t) => (
-          <Badge
-            key={t.id}
-            variant={selectedTopic === t.id ? "default" : "outline"}
-            className="cursor-pointer shrink-0"
-            onClick={() => setSelectedTopic(t.id)}
-          >
-            Ch{t.number} ({t.definitions.length})
+          <Badge key={t.id} variant={selectedTopic === t.id ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic(t.id)}>
+            §{t.number} ({t.definitions.length})
           </Badge>
         ))}
       </div>
 
       {filteredDefinitions.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center text-muted-foreground">
-            No definitions found
-          </CardContent>
-        </Card>
+        <Card><CardContent className="p-8 text-center text-muted-foreground">No definitions found</CardContent></Card>
       ) : viewMode === "flashcards" ? (
         <Flashcard
           definition={filteredDefinitions[currentIndex]}
@@ -670,9 +1119,7 @@ function DefinitionsSection() {
                 <div className="font-semibold text-primary shrink-0 min-w-[140px]">{def.term}</div>
                 <Separator orientation="vertical" className="hidden sm:block h-auto" />
                 <p className="text-sm text-muted-foreground">{def.definition}</p>
-                <Badge variant="outline" className="text-xs shrink-0 self-start">
-                  Ch{def.topicNumber}
-                </Badge>
+                <Badge variant="outline" className="text-xs shrink-0 self-start">§{def.topicNumber}</Badge>
               </CardContent>
             </Card>
           ))}
@@ -682,48 +1129,251 @@ function DefinitionsSection() {
   );
 }
 
-// ─── Exam Tips Section ───
-function ExamTipsSection() {
+// ─── Exam Traps Section ───
+function ExamTrapsSection() {
+  const [viewMode, setViewMode] = useState<"category" | "topic">("category");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const topicTraps = useMemo(() => {
+    return topics
+      .filter((t) => t.examTips && t.examTips.length > 0)
+      .map((t) => ({ topicId: t.id, topicTitle: t.title, topicNumber: t.number, topicColor: t.color, traps: (t.examTips || []).map((tip) => ({ trap: tip, solution: "" })) }));
+  }, []);
+
+  const filteredCategoryTraps = useMemo(() => {
+    if (!searchQuery.trim()) return examTrapsByCategory;
+    const q = searchQuery.toLowerCase();
+    return examTrapsByCategory
+      .map((cat) => ({
+        ...cat,
+        traps: cat.traps.filter((t) => t.trap.toLowerCase().includes(q) || t.solution.toLowerCase().includes(q)),
+      }))
+      .filter((cat) => cat.traps.length > 0);
+  }, [searchQuery]);
+
+  const totalTraps = examTrapsByCategory.reduce((sum, c) => sum + c.traps.length, 0);
+
   return (
     <div className="space-y-4">
-      <Accordion type="multiple" defaultValue={["0", "4"]}>
-        {examTips.map((tipCategory, idx) => (
-          <AccordionItem key={idx} value={String(idx)}>
-            <AccordionTrigger className="text-base font-semibold">
-              <div className="flex items-center gap-2">
-                {idx === 0 && <GraduationCap className="h-5 w-5 text-primary" />}
-                {idx === 1 && <CheckCircle2 className="h-5 w-5 text-primary" />}
-                {idx === 2 && <Target className="h-5 w-5 text-primary" />}
-                {idx === 3 && <ListChecks className="h-5 w-5 text-primary" />}
-                {idx === 4 && <Timer className="h-5 w-5 text-primary" />}
-                {idx === 5 && <AlertTriangle className="h-5 w-5 text-primary" />}
-                <span>{tipCategory.category}</span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-2 pl-1">
-                {tipCategory.tips.map((tip, tIdx) => (
-                  <div
-                    key={tIdx}
-                    className={`p-3 rounded-lg text-sm ${
-                      idx === 5
-                        ? "bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50"
-                        : idx === 4
-                        ? "bg-primary/5 border border-primary/10"
-                        : "bg-muted/50 border"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      <span className="font-bold text-muted-foreground shrink-0">{tIdx + 1}.</span>
-                      <span className="leading-relaxed">{tip}</span>
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="relative flex-1 w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search exam traps..." className="pl-10" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+        </div>
+        <div className="flex gap-2 no-print">
+          <Button variant={viewMode === "category" ? "default" : "outline"} size="sm" onClick={() => setViewMode("category")}>
+            <AlertOctagon className="h-4 w-4 mr-1" /> By Category
+          </Button>
+          <Button variant={viewMode === "topic" ? "default" : "outline"} size="sm" onClick={() => setViewMode("topic")}>
+            <BookOpen className="h-4 w-4 mr-1" /> By Topic
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Shield className="h-4 w-4" />
+        <span>{totalTraps} exam traps across {examTrapsByCategory.length} categories</span>
+      </div>
+
+      {viewMode === "category" ? (
+        <Accordion type="multiple" defaultValue={["0", "2"]} className="space-y-2">
+          {filteredCategoryTraps.map((cat, idx) => (
+            <AccordionItem key={idx} value={String(idx)} className="border rounded-lg px-1">
+              <AccordionTrigger className="text-sm sm:text-base font-semibold hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />
+                  <span>{cat.category}</span>
+                  <Badge variant="secondary" className="text-xs">{cat.traps.length}</Badge>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-3 pl-1 pt-1">
+                  {cat.traps.map((trap, tIdx) => (
+                    <div key={tIdx} className="p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50">
+                      <div className="flex items-start gap-2">
+                        <XCircle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-red-700 dark:text-red-400">{trap.trap}</p>
+                          {trap.solution && (
+                            <p className="text-sm mt-1.5 text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5">
+                              <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                              {trap.solution}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  ))}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      ) : (
+        <div className="space-y-3">
+          {topicTraps.map((tt) => {
+            const tc = getColorStyle(tt.topicColor);
+            return (
+              <Card key={tt.topicId}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Badge variant="secondary" className="text-xs">§{tt.topicNumber}</Badge>
+                    {tt.topicTitle}
+                    <Badge variant="outline" className="text-xs">{tt.traps.length} tips</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0 space-y-2">
+                  {tt.traps.map((trap, tIdx) => (
+                    <div key={tIdx} className="p-2.5 rounded-md bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 text-sm">
+                      <span className="text-red-700 dark:text-red-400">⚠ {trap.trap}</span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Marking Scheme Section ───
+function MarkingSchemeSection() {
+  const importanceLabel: Record<string, { label: string; cls: string }> = {
+    high: { label: "Frequently Tested", cls: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300 border-red-200 dark:border-red-800" },
+    medium: { label: "Often Tested", cls: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
+    low: { label: "Occasionally Tested", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card className="border-primary/20 bg-primary/5">
+        <CardContent className="p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <FileText className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+            <div>
+              <h3 className="font-semibold">Understanding the Marking Scheme</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Cambridge marking schemes award marks for method, working, and final answers. Understanding how marks are allocated helps you maximize your score even when unsure of the final answer.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Accordion type="multiple" defaultValue={["0", "1"]} className="space-y-2">
+        {markingSchemeAnalysis.map((ms, idx) => {
+          const imp = ms.importance ? importanceLabel[ms.importance] : null;
+          return (
+            <AccordionItem key={idx} value={String(idx)} className="border rounded-lg px-1">
+              <AccordionTrigger className="text-sm sm:text-base font-semibold hover:no-underline text-left">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="flex-1">{ms.category}</span>
+                  {imp && <Badge variant="outline" className={`text-xs shrink-0 ${imp.cls}`}>{imp.label}</Badge>}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-3 pl-1 pt-1">
+                  <p className="text-sm text-muted-foreground">{ms.description}</p>
+                  <div className="space-y-2">
+                    {ms.points.map((point, pIdx) => (
+                      <div key={pIdx} className="flex items-start gap-2 p-2.5 rounded-md bg-muted/50 border text-sm">
+                        <span className="font-bold text-muted-foreground shrink-0 min-w-[20px]">{pIdx + 1}.</span>
+                        <span className="leading-relaxed">{point}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
       </Accordion>
+    </div>
+  );
+}
+
+// ─── Video Tutorials Section ───
+function VideoTutorialsSection() {
+  const [selectedTopic, setSelectedTopic] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const allVideos = useMemo(() => {
+    return topics.flatMap((topic) => {
+      const vids = videoTutorialsByTopic[topic.id] || [];
+      return vids.map((v) => ({ ...v, topicId: topic.id, topicTitle: topic.title, topicNumber: topic.number, topicColor: topic.color }));
+    });
+  }, []);
+
+  const filteredVideos = useMemo(() => {
+    let results = allVideos;
+    if (selectedTopic !== "all") results = results.filter((v) => v.topicId === selectedTopic);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      results = results.filter((v) => v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || (v.description || "").toLowerCase().includes(q));
+    }
+    return results;
+  }, [allVideos, selectedTopic, searchQuery]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search videos..." className="pl-10" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+        </div>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1 no-print">
+        <Badge variant={selectedTopic === "all" ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic("all")}>
+          All ({allVideos.length})
+        </Badge>
+        {topics.map((t) => {
+          const count = (videoTutorialsByTopic[t.id] || []).length;
+          if (count === 0) return null;
+          return (
+            <Badge key={t.id} variant={selectedTopic === t.id ? "default" : "outline"} className="cursor-pointer shrink-0" onClick={() => setSelectedTopic(t.id)}>
+              §{t.number} ({count})
+            </Badge>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Video className="h-4 w-4" />
+        <span>{filteredVideos.length} video{filteredVideos.length !== 1 ? "s" : ""}</span>
+      </div>
+
+      {filteredVideos.length === 0 ? (
+        <Card><CardContent className="p-8 text-center text-muted-foreground">No videos found</CardContent></Card>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredVideos.map((video, idx) => (
+            <Card key={`${video.topicId}-${idx}`} className="overflow-hidden">
+              <AspectRatio ratio={16 / 9} className="bg-muted">
+                <iframe
+                  src={video.url}
+                  title={video.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                  loading="lazy"
+                />
+              </AspectRatio>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary" className="text-[10px]">§{video.topicNumber}</Badge>
+                  <span className="text-xs text-muted-foreground">{video.channel}</span>
+                  {video.duration && <Badge variant="outline" className="text-[10px] ml-auto">{video.duration}</Badge>}
+                </div>
+                <h3 className="font-semibold text-sm line-clamp-2">{video.title}</h3>
+                {video.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{video.description}</p>}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -732,32 +1382,18 @@ function ExamTipsSection() {
 function ReferenceSection() {
   return (
     <div className="space-y-6">
-      {/* Important Constants */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Important Constants
-          </CardTitle>
+          <CardTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> Important Constants</CardTitle>
           <CardDescription>Must-know values for your exam</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2 px-3 font-semibold">Quantity</th>
-                  <th className="text-left py-2 px-3 font-semibold">Symbol</th>
-                  <th className="text-left py-2 px-3 font-semibold">Value</th>
-                </tr>
-              </thead>
+              <thead><tr className="border-b"><th className="text-left py-2 px-3 font-semibold">Quantity</th><th className="text-left py-2 px-3 font-semibold">Symbol</th><th className="text-left py-2 px-3 font-semibold">Value</th></tr></thead>
               <tbody>
                 {importantConstants.map((c, idx) => (
-                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50">
-                    <td className="py-2 px-3">{c.name}</td>
-                    <td className="py-2 px-3 font-mono text-primary">{c.symbol}</td>
-                    <td className="py-2 px-3 font-mono">{c.value}</td>
-                  </tr>
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-3">{c.name}</td><td className="py-2 px-3 font-mono text-primary">{c.symbol}</td><td className="py-2 px-3 font-mono">{c.value}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -765,57 +1401,31 @@ function ReferenceSection() {
         </CardContent>
       </Card>
 
-      {/* SI Prefixes */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calculator className="h-5 w-5 text-primary" />
-            SI Prefixes
-          </CardTitle>
+          <CardTitle className="flex items-center gap-2"><Calculator className="h-5 w-5 text-primary" /> SI Prefixes</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {siPrefixes.map((p, idx) => (
-              <div key={idx} className="p-3 rounded-lg border text-center">
-                <div className="text-lg font-bold text-primary">{p.symbol}</div>
-                <div className="text-xs text-muted-foreground">{p.prefix}</div>
-                <div className="text-xs font-mono mt-0.5">{p.power}</div>
-              </div>
+              <div key={idx} className="p-3 rounded-lg border text-center"><div className="text-lg font-bold text-primary">{p.symbol}</div><div className="text-xs text-muted-foreground">{p.prefix}</div><div className="text-xs font-mono mt-0.5">{p.power}</div></div>
             ))}
           </div>
         </CardContent>
       </Card>
 
-      {/* EM Spectrum */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Waves className="h-5 w-5 text-primary" />
-            Electromagnetic Spectrum
-          </CardTitle>
+          <CardTitle className="flex items-center gap-2"><Waves className="h-5 w-5 text-primary" /> Electromagnetic Spectrum</CardTitle>
           <CardDescription>All EM waves travel at c = 3.00 × 10⁸ m/s in vacuum</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-2 px-2 font-semibold">Type</th>
-                  <th className="text-left py-2 px-2 font-semibold">Wavelength</th>
-                  <th className="text-left py-2 px-2 font-semibold hidden sm:table-cell">Frequency</th>
-                  <th className="text-left py-2 px-2 font-semibold">Use</th>
-                  <th className="text-left py-2 px-2 font-semibold hidden md:table-cell">Hazard</th>
-                </tr>
-              </thead>
+              <thead><tr className="border-b"><th className="text-left py-2 px-2 font-semibold">Type</th><th className="text-left py-2 px-2 font-semibold">Wavelength</th><th className="text-left py-2 px-2 font-semibold hidden sm:table-cell">Frequency</th><th className="text-left py-2 px-2 font-semibold">Use</th><th className="text-left py-2 px-2 font-semibold hidden md:table-cell">Hazard</th></tr></thead>
               <tbody>
                 {emSpectrum.map((item, idx) => (
-                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50">
-                    <td className="py-2 px-2 font-semibold">{item.type}</td>
-                    <td className="py-2 px-2 font-mono text-xs">{item.wavelength}</td>
-                    <td className="py-2 px-2 font-mono text-xs hidden sm:table-cell">{item.frequency}</td>
-                    <td className="py-2 px-2">{item.use}</td>
-                    <td className="py-2 px-2 text-red-600 dark:text-red-400 hidden md:table-cell">{item.hazard}</td>
-                  </tr>
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2 font-semibold">{item.type}</td><td className="py-2 px-2 font-mono text-xs">{item.wavelength}</td><td className="py-2 px-2 font-mono text-xs hidden sm:table-cell">{item.frequency}</td><td className="py-2 px-2">{item.use}</td><td className="py-2 px-2 text-red-600 dark:text-red-400 hidden md:table-cell">{item.hazard}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -829,12 +1439,27 @@ function ReferenceSection() {
 // ─── Main Page ───
 export default function PhysicsRevisionPage() {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [printDialogOpen, setPrintDialogOpen] = useState(false);
   const [navigateToTopic, setNavigateToTopic] = useState<string | undefined>(undefined);
 
   const handleNavigateToTopic = useCallback((topicId: string) => {
-    setNavigateToTopic(topicId);
-    setActiveTab("topics");
+    // Map tab names to tab IDs
+    const tabMap: Record<string, string> = {
+      definitions: "definitions",
+      formulas: "formulas",
+      "exam-traps": "exam-traps",
+      "marking-scheme": "marking-scheme",
+      videos: "videos",
+      reference: "reference",
+    };
+
+    const tab = tabMap[topicId];
+    if (tab) {
+      setActiveTab(tab);
+    } else {
+      setActiveTab("topics");
+      setNavigateToTopic(topicId);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
@@ -850,14 +1475,31 @@ export default function PhysicsRevisionPage() {
     { value: "topics", label: "Notes", icon: BookOpen },
     { value: "formulas", label: "Formulas", icon: Calculator },
     { value: "definitions", label: "Definitions", icon: Brain },
-    { value: "exam-tips", label: "Exam Tips", icon: Lightbulb },
+    { value: "exam-traps", label: "Exam Traps", icon: Shield },
+    { value: "marking-scheme", label: "Marking", icon: FileText },
+    { value: "videos", label: "Videos", icon: Video },
     { value: "reference", label: "Reference", icon: Sparkles },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      {/* Hidden Print Area */}
+      <div id="print-area" className="print-content" style={{ display: "none" }} />
+
+      {/* Fixed Print Button */}
+      <button
+        onClick={() => setPrintDialogOpen(true)}
+        className="no-print fixed bottom-20 md:bottom-6 right-4 z-40 bg-primary text-primary-foreground rounded-full p-3 shadow-lg hover:shadow-xl transition-all pulse-print"
+        aria-label="Print notes"
+      >
+        <Printer className="h-5 w-5" />
+      </button>
+
+      {/* Print Dialog */}
+      <PrintDialog open={printDialogOpen} onClose={() => setPrintDialogOpen(false)} />
+
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
+      <header className="no-print sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             <div className="flex items-center gap-2 sm:gap-3">
@@ -866,82 +1508,61 @@ export default function PhysicsRevisionPage() {
               </div>
               <div>
                 <h1 className="text-sm sm:text-base font-bold leading-tight">AS Physics 9702</h1>
-                <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight hidden sm:block">
-                  Complete Revision Hub
-                </p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground leading-tight hidden sm:block">Complete Revision Hub</p>
               </div>
             </div>
 
             {/* Desktop Tabs */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-1">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
-                  <Button
-                    key={tab.value}
-                    variant={activeTab === tab.value ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setActiveTab(tab.value)}
-                    className="gap-1.5"
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {tab.label}
+                  <Button key={tab.value} variant={activeTab === tab.value ? "default" : "ghost"} size="sm" onClick={() => setActiveTab(tab.value)} className="gap-1.5">
+                    <Icon className="h-3.5 w-3.5" /> {tab.label}
                   </Button>
                 );
               })}
             </nav>
 
-            {/* Mobile Menu Toggle */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="md:hidden"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden border-t py-3 space-y-1">
+            {/* Tablet Tabs (icons only) */}
+            <nav className="hidden md:flex lg:hidden items-center gap-1">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
-                  <Button
-                    key={tab.value}
-                    variant={activeTab === tab.value ? "default" : "ghost"}
-                    size="sm"
-                    className="w-full justify-start gap-2"
-                    onClick={() => {
-                      setActiveTab(tab.value);
-                      setMobileMenuOpen(false);
-                    }}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {tab.label}
-                  </Button>
+                  <TooltipProvider key={tab.value}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant={activeTab === tab.value ? "default" : "ghost"} size="sm" onClick={() => setActiveTab(tab.value)} className="p-2">
+                          <Icon className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{tab.label}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 );
               })}
-            </div>
-          )}
+            </nav>
+
+            {/* Mobile menu not needed: bottom nav handles it */}
+            <div className="md:hidden" />
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {activeTab === "dashboard" && (
-          <DashboardSection onNavigateToTopic={handleNavigateToTopic} />
-        )}
+      <main className="screen-content flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 md:pb-8">
+        {activeTab === "dashboard" && <DashboardSection onNavigateToTopic={handleNavigateToTopic} />}
         {activeTab === "topics" && <TopicsSection initialTopicId={navigateToTopic} key={navigateToTopic || "none"} />}
         {activeTab === "formulas" && <FormulaSheetSection />}
         {activeTab === "definitions" && <DefinitionsSection key={`${activeTab}`} />}
-        {activeTab === "exam-tips" && <ExamTipsSection />}
+        {activeTab === "exam-traps" && <ExamTrapsSection />}
+        {activeTab === "marking-scheme" && <MarkingSchemeSection />}
+        {activeTab === "videos" && <VideoTutorialsSection />}
         {activeTab === "reference" && <ReferenceSection />}
       </main>
 
       {/* Footer */}
-      <footer className="border-t bg-muted/30 mt-auto">
+      <footer className="no-print border-t bg-muted/30 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -951,14 +1572,33 @@ export default function PhysicsRevisionPage() {
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span>Cambridge International AS & A Level</span>
               <span>•</span>
-              <span className="flex items-center gap-1">
-                <Trophy className="h-3 w-3 text-amber-500" />
-                Good luck on your exam!
-              </span>
+              <span className="flex items-center gap-1"><Trophy className="h-3 w-3 text-amber-500" /> Good luck on your exam!</span>
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="no-print mobile-nav md:hidden">
+        <div className="flex items-center justify-around px-1 py-1.5">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.value;
+            return (
+              <button
+                key={tab.value}
+                onClick={() => setActiveTab(tab.value)}
+                className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg min-w-[44px] min-h-[44px] transition-colors ${
+                  isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="text-[10px] font-medium leading-tight">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
