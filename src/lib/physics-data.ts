@@ -1123,3 +1123,72 @@ export const emSpectrum = [
   { type: "X-ray", wavelength: "10⁻¹¹ - 10⁻⁸ m", frequency: "3 × 10¹⁶ - 3 × 10¹⁹ Hz", use: "Medical imaging, security", hazard: "Cell damage, cancer risk" },
   { type: "Gamma", wavelength: "< 10⁻¹¹ m", frequency: "> 3 × 10¹⁹ Hz", use: "Cancer treatment, sterilisation", hazard: "Severe cell damage, radiation sickness" },
 ];
+
+export const visibleLightSpectrum = [
+  { color: "Red", wavelength: "620–750 nm", frequency: "400–484 THz", hex: "#ff0000" },
+  { color: "Orange", wavelength: "590–620 nm", frequency: "484–508 THz", hex: "#ff7f00" },
+  { color: "Yellow", wavelength: "570–590 nm", frequency: "508–526 THz", hex: "#ffff00" },
+  { color: "Green", wavelength: "495–570 nm", frequency: "526–606 THz", hex: "#00ff00" },
+  { color: "Blue", wavelength: "450–495 nm", frequency: "606–668 THz", hex: "#0000ff" },
+  { color: "Indigo", wavelength: "420–450 nm", frequency: "668–714 THz", hex: "#4b0082" },
+  { color: "Violet", wavelength: "380–420 nm", frequency: "714–789 THz", hex: "#8b00ff" },
+];
+
+export const measurementInstruments = [
+  { instrument: "Ruler", measures: "Length", precision: "±1 mm", notes: "For lengths > 1 cm. Always read from eye level." },
+  { instrument: "Vernier Caliper", measures: "Length / Diameter", precision: "±0.05 mm (0.05 cm)", notes: "For internal and external diameters. Read main scale + vernier scale." },
+  { instrument: "Micrometer Screw Gauge", measures: "Diameter / Thickness", precision: "±0.005 mm (0.005 cm)", notes: "For very small diameters (e.g., wire). Always check for zero error." },
+  { instrument: "Stopwatch (digital)", measures: "Time", precision: "±0.01 s", notes: "Human reaction time adds ~0.2 s error. Use over long distances to reduce % uncertainty." },
+  { instrument: "Stopwatch (analogue)", measures: "Time", precision: "±0.1 s", notes: "Less precise than digital. Same reaction time issue." },
+  { instrument: "Top-pan Balance", measures: "Mass", precision: "±0.01 g (or better)", notes: "Check zero before use. Place on flat surface." },
+  { instrument: "Measuring Cylinder", measures: "Volume (liquid)", precision: "±0.5 cm³ (or ±1 mL)", notes: "Read at the BOTTOM of the meniscus. Avoid parallax error." },
+  { instrument: "Burette", measures: "Volume (liquid)", precision: "±0.05 cm³", notes: "Read at the bottom of the meniscus. Take initial and final readings." },
+  { instrument: "Pipette", measures: "Fixed volume", precision: "±0.04 cm³", notes: "Delivers a fixed volume accurately. Always use a pipette filler." },
+  { instrument: "Thermometer", measures: "Temperature", precision: "±0.5 °C (or ±1 °C)", notes: "Wait for temperature to stabilize before reading." },
+  { instrument: "Protractor", measures: "Angle", precision: "±1°", notes: "Align baseline carefully. Extend lines for accuracy." },
+  { instrument: "Newton Meter (Spring Balance)", measures: "Force", precision: "±0.1 N (or worse)", notes: "Check zero reading. Measure in the plane of the scale." },
+];
+
+export const mnemonics = [
+  { topic: "Electromagnetic Spectrum", mnemonic: "Richard (Radio) Might (Microwave) I (Infrared) Get (Green) Blue (Blue) Vans (Violet)", description: "Remembering the EM spectrum in order of increasing frequency: Radio → Microwave → IR → Visible → UV → X-ray → Gamma" },
+  { topic: "Electromagnetic Spectrum", mnemonic: "Rabbits Mate In Very Unusual eXpensive Gardens", description: "Radio, Microwave, Infrared, Visible, Ultraviolet, X-ray, Gamma" },
+  { topic: "SUVAT Equations", mnemonic: "Very Useful Formulas Are Here", description: "v = u + at, s = ut + ½at², v² = u² + 2as, s = ½(u+v)t" },
+  { topic: "Wave Properties", mnemonic: "All Waves Travel Fast", description: "Amplitude, Wavelength, Time period, Frequency. v = fλ and f = 1/T" },
+  { topic: "Forces on a Slope", mnemonic: "Resolve ALONG the slope first", description: "Parallel to slope: F = mg sinθ. Perpendicular to slope: N = mg cosθ. Always resolve BEFORE applying F=ma." },
+  { topic: "Prefixes", mnemonic: "Tera Giga Mega kilo — milli micro nano pico", description: "12, 9, 6, 3, -3, -6, -9, -12 powers of 10. Capital letters for large (T,G,M,k), lowercase for small (m,μ,n,p)" },
+  { topic: "Kirchhoff's Laws", mnemonic: "Junction = Sum In = Sum Out | Loop = Sum EMF = Sum p.d.", description: "1st Law (Current): Current entering = Current leaving a junction. 2nd Law: Sum of EMFs = Sum of p.d.s around a closed loop." },
+  { topic: "Photoelectric Effect", mnemonic: "Intensity = Number, Frequency = Energy", description: "Higher intensity = MORE photoelectrons (not faster). Higher frequency = MORE energetic photoelectrons (not more)." },
+  { topic: "Newton's Third Law", mnemonic: "SAME (type, magnitude) OPP (opposite) DIFF (different objects, along same line)", description: "3rd law pairs: Same type of force, equal magnitude, opposite direction, on DIFFERENT bodies, along the same line of action." },
+  { topic: "Significant Figures", mnemonic: "Match the question's SF", description: "If data is given to 3 SF, answer to 3 SF (or sometimes 4 SF). For uncertainty: match SF to uncertainty (±0.3 → 1 SF answer)." },
+  { topic: "Stress, Strain, Young's Modulus", mnemonic: "Stress = Force/Area, Strain = Extension/Length, YM = Stress/Strain", description: "Stress has units (Pa), Strain is dimensionless (no units). Young's modulus is a PROPERTY of the material." },
+  { topic: "Stationary vs Progressive Waves", mnemonic: "Stationary: STORE energy. Progressive: TRANSFER energy.", description: "Standing waves have nodes and antinodes. Energy doesn't travel. Progressive waves transfer energy from source to receiver." },
+];
+
+export const derivedUnits = [
+  { quantity: "Force (Newton)", unit: "N", inBaseUnits: "kg·m·s⁻²" },
+  { quantity: "Energy (Joule)", unit: "J", inBaseUnits: "kg·m²·s⁻²" },
+  { quantity: "Power (Watt)", unit: "W", inBaseUnits: "kg·m²·s⁻³" },
+  { quantity: "Pressure (Pascal)", unit: "Pa", inBaseUnits: "kg·m⁻¹·s⁻²" },
+  { quantity: "Charge (Coulomb)", unit: "C", inBaseUnits: "A·s" },
+  { quantity: "Potential Difference (Volt)", unit: "V", inBaseUnits: "kg·m²·s⁻³·A⁻¹" },
+  { quantity: "Resistance (Ohm)", unit: "Ω", inBaseUnits: "kg·m²·s⁻³·A⁻²" },
+  { quantity: "Frequency (Hertz)", unit: "Hz", inBaseUnits: "s⁻¹" },
+  { quantity: "Momentum", unit: "kg·m/s", inBaseUnits: "kg·m·s⁻¹" },
+  { quantity: "Density", unit: "kg/m³", inBaseUnits: "kg·m⁻³" },
+  { quantity: "Work Done", unit: "J = N·m", inBaseUnits: "kg·m²·s⁻²" },
+  { quantity: "Gravitational Field Strength", unit: "N/kg", inBaseUnits: "m·s⁻²" },
+  { quantity: "Current Density", unit: "A/m²", inBaseUnits: "A·m⁻²" },
+  { quantity: "EMF", unit: "V", inBaseUnits: "kg·m²·s⁻³·A⁻¹" },
+];
+
+export const graphInterpretations = [
+  { graph: "Displacement–Time", gradient: "Velocity", area: "N/A", notes: "Straight line = constant velocity. Curved = acceleration." },
+  { graph: "Velocity–Time", gradient: "Acceleration", area: "Displacement", notes: "Area under = displacement (signed). Above axis = positive direction." },
+  { graph: "Acceleration–Time", gradient: "Rate of change of acceleration", area: "Change in velocity", notes: "Rarely tested but area = Δv." },
+  { graph: "Force–Extension (spring)", gradient: "Spring constant k", area: "Work done / Elastic PE", notes: "Only linear up to limit of proportionality." },
+  { graph: "Force–Time", gradient: "Rate of change of force", area: "Impulse = Δp", notes: "Area under F-t graph = change in momentum." },
+  { graph: "Pressure–Volume (gas)", gradient: "—", area: "Work done", notes: "pV = nRT. Area under p-V curve = work." },
+  { graph: "Potential Difference–Current (V-I)", gradient: "Resistance (V/I)", area: "Power", notes: "Ohmic conductor: straight line through origin." },
+  { graph: "Current–Potential Difference (I-V)", gradient: "1/R (conductance)", area: "—", notes: "Gradient is NOT resistance — it's conductance." },
+  { graph: "Energy–Distance", gradient: "Force", area: "—", notes: "Force = -dE/dx (negative gradient)." },
+];

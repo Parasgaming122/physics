@@ -266,6 +266,11 @@
     print-color-adjust: exact;
   }
 
+  /* Hide ALL screen content including root wrapper */
+  .screen-wrapper {
+    display: none !important;
+  }
+
   /* Print content container */
   .print-content {
     display: block !important;
@@ -274,6 +279,12 @@
     overflow: visible !important;
     width: 100% !important;
     max-width: 100% !important;
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99999;
+    background: #fff;
   }
 
   /* Hide screen content */

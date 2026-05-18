@@ -1,28 +1,26 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Ruler, Move, ArrowRight, Weight, Zap, StretchHorizontal,
   Waves, Layers, Plug, CircuitBoard, Atom,
   BookOpen, Calculator, Brain, Lightbulb, Clock, ChevronDown,
   ChevronUp, ChevronRight, RotateCcw, CheckCircle2,
   AlertTriangle, GraduationCap, Search, Sparkles, Target,
-  Copy, Check, Menu, X, Flame, Timer,
+  Copy, Check, Flame, Timer,
   ListChecks, Trophy, Printer, Shield, Video,
-  FileText, GripVertical, XCircle, AlertOctagon
+  FileText, GripVertical, XCircle, AlertOctagon,
+  ExternalLink, PlayCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Checkbox } from "@/components/ui/checkbox";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import {
   topics,
@@ -30,6 +28,11 @@ import {
   importantConstants,
   siPrefixes,
   emSpectrum,
+  visibleLightSpectrum,
+  measurementInstruments,
+  mnemonics,
+  derivedUnits,
+  graphInterpretations,
   type Topic,
   type Formula,
   type Definition,
@@ -222,51 +225,51 @@ const markingSchemeAnalysis: MarkingSchemeAnalysis[] = [
 
 const videoTutorialsByTopic: Record<string, VideoTutorial[]> = {
   "physical-quantities": [
-    { title: "AS Physics: Physical Quantities & Units Complete Revision", url: "https://www.youtube.com/embed/pHfMqyPg0Sw", channel: "Physics Online", description: "Complete coverage of SI units, prefixes, scalars vs vectors, and error analysis", duration: "28:15" },
-    { title: "Uncertainties & Errors Explained", url: "https://www.youtube.com/embed/Xol3CVTVRxA", channel: "Science Shorts", description: "Systematic vs random errors, combining uncertainties, significant figures", duration: "15:42" },
-    { title: "A Level Physics: Prefixes & Units", url: "https://www.youtube.com/embed/8oqYgJm_nTc", channel: "Primrose Kitten", description: "SI base units, derived units, converting between prefixes", duration: "12:08" },
+    { title: "AS Physics: Physical Quantities & Units Complete Revision", url: "https://www.youtube.com/watch?v=pHfMqyPg0Sw", channel: "Physics Online", description: "Complete coverage of SI units, prefixes, scalars vs vectors, and error analysis", duration: "28:15" },
+    { title: "Uncertainties & Errors Explained", url: "https://www.youtube.com/watch?v=Xol3CVTVRxA", channel: "Science Shorts", description: "Systematic vs random errors, combining uncertainties, significant figures", duration: "15:42" },
+    { title: "A Level Physics: Prefixes & Units", url: "https://www.youtube.com/watch?v=8oqYgJm_nTc", channel: "Primrose Kitten", description: "SI base units, derived units, converting between prefixes", duration: "12:08" },
   ],
   "kinematics": [
-    { title: "SUVAT Equations: Everything You Need to Know", url: "https://www.youtube.com/embed/zuG1YcGdHvM", channel: "Physics Online", description: "All 5 SUVAT equations with worked examples for every exam scenario", duration: "22:30" },
-    { title: "Projectile Motion Masterclass", url: "https://www.youtube.com/embed/Mne_1CSaVbQ", channel: "Science Shorts", description: "Horizontal & vertical components, finding range, max height, time of flight", duration: "18:55" },
-    { title: "Motion Graphs Explained", url: "https://www.youtube.com/embed/4sM_JBNv4Zs", channel: "Cognito", description: "s-t, v-t, and a-t graphs with gradients and areas clearly explained", duration: "12:20" },
+    { title: "SUVAT Equations: Everything You Need to Know", url: "https://www.youtube.com/watch?v=zuG1YcGdHvM", channel: "Physics Online", description: "All 5 SUVAT equations with worked examples for every exam scenario", duration: "22:30" },
+    { title: "Projectile Motion Masterclass", url: "https://www.youtube.com/watch?v=Mne_1CSaVbQ", channel: "Science Shorts", description: "Horizontal & vertical components, finding range, max height, time of flight", duration: "18:55" },
+    { title: "Motion Graphs Explained", url: "https://www.youtube.com/watch?v=4sM_JBNv4Zs", channel: "Cognito", description: "s-t, v-t, and a-t graphs with gradients and areas clearly explained", duration: "12:20" },
   ],
   "dynamics": [
-    { title: "Newton's Laws of Motion - AS Physics", url: "https://www.youtube.com/embed/H3CyoOZV5gI", channel: "Physics Online", description: "All three laws with real-world examples and exam questions", duration: "25:10" },
-    { title: "Momentum & Collisions Complete Guide", url: "https://www.youtube.com/embed/NnK9YUCcGJA", channel: "Science Shorts", description: "Conservation of momentum, elastic vs inelastic collisions, impulse", duration: "20:00" },
-    { title: "F=ma & Connected Particles", url: "https://www.youtube.com/embed/aIghBwM9S2I", channel: "DrPhysicsA", description: "Newton's Second Law applied to lifts, pulleys, and connected objects", duration: "19:45" },
+    { title: "Newton's Laws of Motion - AS Physics", url: "https://www.youtube.com/watch?v=H3CyoOZV5gI", channel: "Physics Online", description: "All three laws with real-world examples and exam questions", duration: "25:10" },
+    { title: "Momentum & Collisions Complete Guide", url: "https://www.youtube.com/watch?v=NnK9YUCcGJA", channel: "Science Shorts", description: "Conservation of momentum, elastic vs inelastic collisions, impulse", duration: "20:00" },
+    { title: "F=ma & Connected Particles", url: "https://www.youtube.com/watch?v=aIghBwM9S2I", channel: "DrPhysicsA", description: "Newton's Second Law applied to lifts, pulleys, and connected objects", duration: "19:45" },
   ],
   "forces": [
-    { title: "Moments & Equilibrium", url: "https://www.youtube.com/embed/fT1nAUkNB6k", channel: "Physics Online", description: "Principle of moments, couples, centre of gravity, equilibrium conditions", duration: "19:30" },
-    { title: "Density & Pressure in Fluids", url: "https://www.youtube.com/embed/3RXGpBnMw8I", channel: "Cognito", description: "Hydrostatic pressure, upthrust, Archimedes' principle, hydraulic systems", duration: "14:15" },
+    { title: "Moments & Equilibrium", url: "https://www.youtube.com/watch?v=fT1nAUkNB6k", channel: "Physics Online", description: "Principle of moments, couples, centre of gravity, equilibrium conditions", duration: "19:30" },
+    { title: "Density & Pressure in Fluids", url: "https://www.youtube.com/watch?v=3RXGpBnMw8I", channel: "Cognito", description: "Hydrostatic pressure, upthrust, Archimedes' principle, hydraulic systems", duration: "14:15" },
     ],
   "work-energy": [
-    { title: "Work, Energy & Power Complete Revision", url: "https://www.youtube.com/embed/7K2M_qSMB-o", channel: "Physics Online", description: "W = Fs, KE, GPE, conservation of energy, efficiency, P = Fv", duration: "24:45" },
-    { title: "Hooke's Law & Elastic Energy", url: "https://www.youtube.com/embed/ph3cGCYjNUE", channel: "Science Shorts", description: "F = kx, EPE = ½kx², force-extension graphs, energy stored", duration: "16:30" },
+    { title: "Work, Energy & Power Complete Revision", url: "https://www.youtube.com/watch?v=7K2M_qSMB-o", channel: "Physics Online", description: "W = Fs, KE, GPE, conservation of energy, efficiency, P = Fv", duration: "24:45" },
+    { title: "Hooke's Law & Elastic Energy", url: "https://www.youtube.com/watch?v=ph3cGCYjNUE", channel: "Science Shorts", description: "F = kx, EPE = ½kx², force-extension graphs, energy stored", duration: "16:30" },
   ],
   "deformation": [
-    { title: "Stress, Strain & Young's Modulus", url: "https://www.youtube.com/embed/G2c0zlirf_w", channel: "Physics Online", description: "Definitions, calculations, experiment to determine Young's modulus", duration: "21:00" },
-    { title: "Force-Extension & Stress-Strain Graphs", url: "https://www.youtube.com/embed/dQRGbk_MpEE", channel: "Cognito", description: "Limit of proportionality, elastic limit, UTS, brittle vs ductile materials", duration: "17:20" },
+    { title: "Stress, Strain & Young's Modulus", url: "https://www.youtube.com/watch?v=G2c0zlirf_w", channel: "Physics Online", description: "Definitions, calculations, experiment to determine Young's modulus", duration: "21:00" },
+    { title: "Force-Extension & Stress-Strain Graphs", url: "https://www.youtube.com/watch?v=dQRGbk_MpEE", channel: "Cognito", description: "Limit of proportionality, elastic limit, UTS, brittle vs ductile materials", duration: "17:20" },
   ],
   "waves": [
-    { title: "Waves Complete Revision - AS Physics", url: "https://www.youtube.com/embed/xETQlcMF3oQ", channel: "Physics Online", description: "v = fλ, transverse vs longitudinal, EM spectrum, amplitude & frequency", duration: "26:30" },
-    { title: "The Doppler Effect & Polarization", url: "https://www.youtube.com/embed/8MX_3WTMR6o", channel: "Science Shorts", description: "Doppler formula, Malus's law, evidence for transverse waves", duration: "18:00" },
+    { title: "Waves Complete Revision - AS Physics", url: "https://www.youtube.com/watch?v=xETQlcMF3oQ", channel: "Physics Online", description: "v = fλ, transverse vs longitudinal, EM spectrum, amplitude & frequency", duration: "26:30" },
+    { title: "The Doppler Effect & Polarization", url: "https://www.youtube.com/watch?v=8MX_3WTMR6o", channel: "Science Shorts", description: "Doppler formula, Malus's law, evidence for transverse waves", duration: "18:00" },
   ],
   "superposition": [
-    { title: "Superposition & Interference", url: "https://www.youtube.com/embed/rUDsLz9jKC8", channel: "Physics Online", description: "Standing waves, diffraction, two-source interference, path difference", duration: "28:00" },
-    { title: "Diffraction Gratings & Young's Slits", url: "https://www.youtube.com/embed/oViYJbLGEws", channel: "Cognito", description: "d sin θ = nλ, fringe spacing, maximum orders, coherence", duration: "15:45" },
+    { title: "Superposition & Interference", url: "https://www.youtube.com/watch?v=rUDsLz9jKC8", channel: "Physics Online", description: "Standing waves, diffraction, two-source interference, path difference", duration: "28:00" },
+    { title: "Diffraction Gratings & Young's Slits", url: "https://www.youtube.com/watch?v=oViYJbLGEws", channel: "Cognito", description: "d sin θ = nλ, fringe spacing, maximum orders, coherence", duration: "15:45" },
   ],
   "electricity": [
-    { title: "Current, EMF & Internal Resistance", url: "https://www.youtube.com/embed/V746K8nOcSs", channel: "Physics Online", description: "I = Q/t, V = W/Q, EMF vs p.d., Kirchhoff's laws, resistivity", duration: "23:30" },
-    { title: "DC Circuits Complete Guide", url: "https://www.youtube.com/embed/JR1tHdL0vzE", channel: "Science Shorts", description: "Series & parallel, potential dividers, sensor circuits, I-V characteristics", duration: "20:15" },
+    { title: "Current, EMF & Internal Resistance", url: "https://www.youtube.com/watch?v=V746K8nOcSs", channel: "Physics Online", description: "I = Q/t, V = W/Q, EMF vs p.d., Kirchhoff's laws, resistivity", duration: "23:30" },
+    { title: "DC Circuits Complete Guide", url: "https://www.youtube.com/watch?v=JR1tHdL0vzE", channel: "Science Shorts", description: "Series & parallel, potential dividers, sensor circuits, I-V characteristics", duration: "20:15" },
   ],
   "particle-physics": [
-    { title: "Particle Physics - AS Level Complete", url: "https://www.youtube.com/embed/Ao3lSD7qYbc", channel: "Physics Online", description: "Fundamental particles, quarks, leptons, conservation laws, Feynman diagrams", duration: "27:00" },
-    { title: "Photoelectric Effect & Energy Levels", url: "https://www.youtube.com/embed/GR1t8bm_cXY", channel: "Cognito", description: "hf = φ + KE_max, discrete energy levels, emission & absorption spectra", duration: "19:30" },
+    { title: "Particle Physics - AS Level Complete", url: "https://www.youtube.com/watch?v=Ao3lSD7qYbc", channel: "Physics Online", description: "Fundamental particles, quarks, leptons, conservation laws, Feynman diagrams", duration: "27:00" },
+    { title: "Photoelectric Effect & Energy Levels", url: "https://www.youtube.com/watch?v=GR1t8bm_cXY", channel: "Cognito", description: "hf = φ + KE_max, discrete energy levels, emission & absorption spectra", duration: "19:30" },
   ],
   "nuclear-physics": [
-    { title: "Nuclear Physics - Radioactive Decay Complete", url: "https://www.youtube.com/embed/cSq61dkqqPU", channel: "Physics Online", description: "Activity, decay constant, half-life, exponential decay, nuclear equations", duration: "25:00" },
-    { title: "Nuclear Fission, Fusion & Binding Energy", url: "https://www.youtube.com/embed/0r4WpJnFWA0", channel: "Science Shorts", description: "Mass defect, E = Δmc², binding energy per nucleon, fission vs fusion", duration: "18:30" },
+    { title: "Nuclear Physics - Radioactive Decay Complete", url: "https://www.youtube.com/watch?v=cSq61dkqqPU", channel: "Physics Online", description: "Activity, decay constant, half-life, exponential decay, nuclear equations", duration: "25:00" },
+    { title: "Nuclear Fission, Fusion & Binding Energy", url: "https://www.youtube.com/watch?v=0r4WpJnFWA0", channel: "Science Shorts", description: "Mass defect, E = Δmc², binding energy per nucleon, fission vs fusion", duration: "18:30" },
   ],
 };
 
@@ -289,6 +292,85 @@ const colorClasses: Record<string, { bg: string; text: string; border: string; l
 };
 
 const getColorStyle = (color: string) => colorClasses[color] || colorClasses.emerald;
+
+// ─── Print Content Builder ───
+function buildPrintHtml(topicsToPrint: Set<string>, sectionsToPrint: Set<string>) {
+  let html = "";
+  const selTopics = topics.filter((t) => topicsToPrint.has(t.id));
+
+  selTopics.forEach((topic, tIdx) => {
+    html += `<div class="print-page-break" ${tIdx === 0 ? 'style="break-after: auto;"' : ""}>`;
+    html += `<div class="print-section-header" style="color: #333;">${topic.number}. ${topic.title}</div>`;
+
+    if (sectionsToPrint.has("notes")) {
+      html += `<div class="print-subsection-header">Notes</div>`;
+      topic.subtopics.forEach((sub) => {
+        html += `<div class="print-card"><strong>${sub.title}</strong>`;
+        sub.content.forEach((p) => {
+          html += `<p style="margin: 3px 0; font-size: 10pt;">${p}</p>`;
+        });
+        if (sub.keyPoints?.length) {
+          html += `<p style="margin-top: 4px;"><strong>Key Points:</strong></p><ul>`;
+          sub.keyPoints.forEach((kp) => {
+            html += `<li style="font-size: 10pt;">${kp}</li>`;
+          });
+          html += `</ul>`;
+        }
+        html += `</div>`;
+      });
+    }
+
+    if (sectionsToPrint.has("formulas")) {
+      html += `<div class="print-subsection-header">Formulas</div>`;
+      topic.formulas.forEach((f) => {
+        html += `<div class="print-formula"><strong>${f.name}:</strong> ${f.formula}`;
+        if (f.units) html += ` <span class="print-badge">${f.units}</span>`;
+        html += `</div>`;
+      });
+    }
+
+    if (sectionsToPrint.has("definitions")) {
+      html += `<div class="print-subsection-header">Definitions</div>`;
+      topic.definitions.forEach((d) => {
+        html += `<div class="print-card"><strong>${d.term}:</strong> ${d.definition}</div>`;
+      });
+    }
+
+    if (sectionsToPrint.has("exam-tips") && topic.examTips?.length) {
+      html += `<div class="print-subsection-header">Exam Tips</div>`;
+      topic.examTips.forEach((tip) => {
+        html += `<div class="print-tip">⚠ ${tip}</div>`;
+      });
+    }
+
+    html += `</div>`;
+  });
+
+  if (sectionsToPrint.has("exam-traps")) {
+    html += `<div class="print-page-break"><div class="print-section-header" style="color: #d00;">Exam Traps to Avoid</div>`;
+    examTrapsByCategory.forEach((cat) => {
+      html += `<div class="print-subsection-header">${cat.category}</div>`;
+      cat.traps.forEach((t) => {
+        html += `<div class="print-trap"><strong>Trap:</strong> ${t.trap}<br/><strong>Solution:</strong> ${t.solution}</div>`;
+      });
+    });
+    html += `</div>`;
+  }
+
+  if (sectionsToPrint.has("marking-scheme")) {
+    html += `<div class="print-page-break"><div class="print-section-header" style="color: #333;">Marking Scheme Analysis</div>`;
+    markingSchemeAnalysis.forEach((ms) => {
+      html += `<div class="print-card"><strong>${ms.category}</strong><br/><em>${ms.description}</em><ol>`;
+      ms.points.forEach((p) => {
+        html += `<li style="font-size: 10pt; margin: 2px 0;">${p}</li>`;
+      });
+      html += `</ol></div>`;
+    });
+    html += `</div>`;
+  }
+
+  return html;
+}
 
 // ─── Print System ───
 function PrintDialog({
@@ -329,98 +411,19 @@ function PrintDialog({
     const printArea = document.getElementById("print-area");
     if (!printArea) return;
 
-    let html = "";
-    const selTopics = topics.filter((t) => selectedTopics.has(t.id));
-
-    selTopics.forEach((topic, tIdx) => {
-      const tc = getColorStyle(topic.color);
-      html += `<div class="print-page-break" ${tIdx === 0 ? 'style="break-after: auto;"' : ""}>`;
-      html += `<div class="print-section-header" style="color: #333;">${topic.number}. ${topic.title}</div>`;
-
-      // Notes
-      if (selectedSections.has("notes")) {
-        html += `<div class="print-subsection-header">Notes</div>`;
-        topic.subtopics.forEach((sub) => {
-          html += `<div class="print-card"><strong>${sub.title}</strong>`;
-          sub.content.forEach((p) => {
-            html += `<p style="margin: 3px 0; font-size: 10pt;">${p}</p>`;
-          });
-          if (sub.keyPoints?.length) {
-            html += `<p style="margin-top: 4px;"><strong>Key Points:</strong></p><ul>`;
-            sub.keyPoints.forEach((kp) => {
-              html += `<li style="font-size: 10pt;">${kp}</li>`;
-            });
-            html += `</ul>`;
-          }
-          html += `</div>`;
-        });
-      }
-
-      // Formulas
-      if (selectedSections.has("formulas")) {
-        html += `<div class="print-subsection-header">Formulas</div>`;
-        topic.formulas.forEach((f) => {
-          html += `<div class="print-formula"><strong>${f.name}:</strong> ${f.formula}`;
-          if (f.units) html += ` <span class="print-badge">${f.units}</span>`;
-          html += `</div>`;
-        });
-      }
-
-      // Definitions
-      if (selectedSections.has("definitions")) {
-        html += `<div class="print-subsection-header">Definitions</div>`;
-        topic.definitions.forEach((d) => {
-          html += `<div class="print-card"><strong>${d.term}:</strong> ${d.definition}</div>`;
-        });
-      }
-
-      // Exam Tips
-      if (selectedSections.has("exam-tips") && topic.examTips?.length) {
-        html += `<div class="print-subsection-header">Exam Tips</div>`;
-        topic.examTips.forEach((tip) => {
-          html += `<div class="print-tip">⚠ ${tip}</div>`;
-        });
-      }
-
-      html += `</div>`;
-    });
-
-    // Exam Traps
-    if (selectedSections.has("exam-traps")) {
-      html += `<div class="print-page-break"><div class="print-section-header" style="color: #d00;">Exam Traps to Avoid</div>`;
-      examTrapsByCategory.forEach((cat) => {
-        html += `<div class="print-subsection-header">${cat.category}</div>`;
-        cat.traps.forEach((t) => {
-          html += `<div class="print-trap"><strong>Trap:</strong> ${t.trap}<br/><strong>Solution:</strong> ${t.solution}</div>`;
-        });
-      });
-      html += `</div>`;
-    }
-
-    // Marking Scheme
-    if (selectedSections.has("marking-scheme")) {
-      html += `<div class="print-page-break"><div class="print-section-header" style="color: #333;">Marking Scheme Analysis</div>`;
-      markingSchemeAnalysis.forEach((ms) => {
-        html += `<div class="print-card"><strong>${ms.category}</strong><br/><em>${ms.description}</em><ol>`;
-        ms.points.forEach((p) => {
-          html += `<li style="font-size: 10pt; margin: 2px 0;">${p}</li>`;
-        });
-        html += `</ol></div>`;
-      });
-      html += `</div>`;
-    }
-
+    const html = buildPrintHtml(selectedTopics, selectedSections);
     printArea.innerHTML = `
       <div class="print-header">AS Level Physics 9702 — Revision Notes — Cambridge International</div>
       ${html}
       <div class="print-page-number">Page -</div>
     `;
-    window.print();
-  }, [selectedTopics, selectedSections]);
+    onClose();
+    setTimeout(() => window.print(), 200);
+  }, [selectedTopics, selectedSections, onClose]);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto no-print">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Printer className="h-5 w-5" />
@@ -860,7 +863,7 @@ function FormulaCard({ formula, topicName }: { formula: Formula; topicName: stri
 
   return (
     <div className={`rounded-lg border bg-card hover:shadow-sm transition-all group ${expanded ? "shadow-md border-primary/30" : ""}`}>
-      <button className="w-full text-left p-3 sm:p-4" onClick={() => hasDetails && setExpanded(!expanded)}>
+      <div className="w-full text-left p-3 sm:p-4 cursor-pointer" role="button" tabIndex={0} onClick={() => { if (hasDetails) setExpanded(!expanded); }} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && hasDetails) { e.preventDefault(); setExpanded(!expanded); } }}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-sm mb-1.5">{formula.name}</div>
@@ -893,7 +896,7 @@ function FormulaCard({ formula, topicName }: { formula: Formula; topicName: stri
             )}
           </div>
         </div>
-      </button>
+      </div>
 
       {expanded && hasDetails && (
         <div className="px-3 sm:px-4 pb-3 sm:pb-4 border-t pt-3 formula-expand space-y-3">
@@ -1350,25 +1353,30 @@ function VideoTutorialsSection() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredVideos.map((video, idx) => (
-            <Card key={`${video.topicId}-${idx}`} className="overflow-hidden">
-              <AspectRatio ratio={16 / 9} className="bg-muted">
-                <iframe
-                  src={video.url}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                  loading="lazy"
-                />
-              </AspectRatio>
+            <Card key={`${video.topicId}-${idx}`} className="overflow-hidden hover:shadow-md transition-shadow">
+              <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/20 dark:to-orange-950/20 p-6 flex items-center justify-center border-b">
+                <div className="flex flex-col items-center gap-2">
+                  <PlayCircle className="h-10 w-10 text-red-500" />
+                  <span className="text-xs text-muted-foreground font-medium">Video Tutorial</span>
+                </div>
+              </div>
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Badge variant="secondary" className="text-[10px]">§{video.topicNumber}</Badge>
                   <span className="text-xs text-muted-foreground">{video.channel}</span>
                   {video.duration && <Badge variant="outline" className="text-[10px] ml-auto">{video.duration}</Badge>}
                 </div>
-                <h3 className="font-semibold text-sm line-clamp-2">{video.title}</h3>
-                {video.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{video.description}</p>}
+                <h3 className="font-semibold text-sm line-clamp-2 mb-2">{video.title}</h3>
+                {video.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{video.description}</p>}
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Watch on YouTube
+                </a>
               </CardContent>
             </Card>
           ))}
@@ -1406,7 +1414,7 @@ function ReferenceSection() {
           <CardTitle className="flex items-center gap-2"><Calculator className="h-5 w-5 text-primary" /> SI Prefixes</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {siPrefixes.map((p, idx) => (
               <div key={idx} className="p-3 rounded-lg border text-center"><div className="text-lg font-bold text-primary">{p.symbol}</div><div className="text-xs text-muted-foreground">{p.prefix}</div><div className="text-xs font-mono mt-0.5">{p.power}</div></div>
             ))}
@@ -1426,6 +1434,110 @@ function ReferenceSection() {
               <tbody>
                 {emSpectrum.map((item, idx) => (
                   <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2 font-semibold">{item.type}</td><td className="py-2 px-2 font-mono text-xs">{item.wavelength}</td><td className="py-2 px-2 font-mono text-xs hidden sm:table-cell">{item.frequency}</td><td className="py-2 px-2">{item.use}</td><td className="py-2 px-2 text-red-600 dark:text-red-400 hidden md:table-cell">{item.hazard}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Waves className="h-5 w-5 text-primary" /> Visible Light Spectrum</CardTitle>
+          <CardDescription>Wavelength range: 380 nm (violet) to 750 nm (red)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3">
+            {visibleLightSpectrum.map((c) => (
+              <div key={c.color} className="rounded-lg p-2 text-center" style={{ backgroundColor: c.hex + "20", border: `2px solid ${c.hex}60` }}>
+                <div className="w-full h-6 sm:h-8 rounded" style={{ backgroundColor: c.hex }} />
+                <div className="text-[10px] sm:text-xs font-semibold mt-1.5">{c.color}</div>
+              </div>
+            ))}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b"><th className="text-left py-2 px-2 font-semibold">Color</th><th className="text-left py-2 px-2 font-semibold">Wavelength</th><th className="text-left py-2 px-2 font-semibold hidden sm:table-cell">Frequency</th></tr></thead>
+              <tbody>
+                {visibleLightSpectrum.map((c, idx) => (
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2 font-semibold flex items-center gap-2"><span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: c.hex }} />{c.color}</td><td className="py-2 px-2 font-mono text-xs">{c.wavelength}</td><td className="py-2 px-2 font-mono text-xs hidden sm:table-cell">{c.frequency}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Ruler className="h-5 w-5 text-primary" /> Measurement Instruments & Precision</CardTitle>
+          <CardDescription>Know the precision of each instrument for the exam</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b"><th className="text-left py-2 px-2 font-semibold">Instrument</th><th className="text-left py-2 px-2 font-semibold hidden sm:table-cell">Measures</th><th className="text-left py-2 px-2 font-semibold">Precision</th><th className="text-left py-2 px-2 font-semibold">Notes</th></tr></thead>
+              <tbody>
+                {measurementInstruments.map((m, idx) => (
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2 font-semibold">{m.instrument}</td><td className="py-2 px-2 hidden sm:table-cell">{m.measures}</td><td className="py-2 px-2 font-mono text-xs text-primary">{m.precision}</td><td className="py-2 px-2 text-xs text-muted-foreground">{m.notes}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Brain className="h-5 w-5 text-primary" /> Mnemonics & Memory Aids</CardTitle>
+          <CardDescription>Remember these to recall key information quickly in the exam</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {mnemonics.map((m, idx) => (
+              <div key={idx} className="p-3 rounded-lg border bg-gradient-to-r from-primary/5 to-transparent">
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge variant="secondary" className="text-[10px] shrink-0">{m.topic}</Badge>
+                </div>
+                <p className="font-semibold text-sm">{m.mnemonic}</p>
+                <p className="text-xs text-muted-foreground mt-1">{m.description}</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Calculator className="h-5 w-5 text-primary" /> Derived Units in Base Units</CardTitle>
+          <CardDescription>Essential for dimensional analysis and checking equations</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b"><th className="text-left py-2 px-2 font-semibold">Quantity</th><th className="text-left py-2 px-2 font-semibold">Unit</th><th className="text-left py-2 px-2 font-semibold">In Base Units</th></tr></thead>
+              <tbody>
+                {derivedUnits.map((d, idx) => (
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2">{d.quantity}</td><td className="py-2 px-2 font-mono text-primary font-semibold">{d.unit}</td><td className="py-2 px-2 font-mono text-xs">{d.inBaseUnits}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Target className="h-5 w-5 text-primary" /> Graph Interpretations</CardTitle>
+          <CardDescription>What does the gradient and area represent? Exam questions LOVE this!</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b"><th className="text-left py-2 px-2 font-semibold">Graph</th><th className="text-left py-2 px-2 font-semibold">Gradient =</th><th className="text-left py-2 px-2 font-semibold">Area =</th><th className="text-left py-2 px-2 font-semibold hidden sm:table-cell">Notes</th></tr></thead>
+              <tbody>
+                {graphInterpretations.map((g, idx) => (
+                  <tr key={idx} className="border-b last:border-0 hover:bg-muted/50"><td className="py-2 px-2 font-semibold">{g.graph}</td><td className="py-2 px-2 text-primary font-medium">{g.gradient}</td><td className="py-2 px-2 text-emerald-600 dark:text-emerald-400 font-medium">{g.area}</td><td className="py-2 px-2 text-xs text-muted-foreground hidden sm:table-cell">{g.notes}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -1463,6 +1575,34 @@ export default function PhysicsRevisionPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  // Quick print: prints the current tab section
+  const handleQuickPrint = useCallback((sectionType: string) => {
+    const printArea = document.getElementById("print-area");
+    if (!printArea) return;
+
+    const sectionMap: Record<string, Set<string>> = {
+      "topics": new Set(topics.map((t) => t.id)),
+      "formulas": new Set(["formulas"]),
+      "definitions": new Set(["definitions"]),
+      "exam-traps": new Set(["exam-traps"]),
+      "marking-scheme": new Set(["marking-scheme"]),
+      "reference": new Set(["notes"]),
+    };
+
+    const html = buildPrintHtml(
+      sectionType === "reference" || sectionType === "exam-traps" || sectionType === "marking-scheme"
+        ? new Set(topics.map((t) => t.id))
+        : (sectionMap[sectionType] || new Set()),
+      new Set([sectionType])
+    );
+
+    printArea.innerHTML = `
+      <div class="print-header">AS Level Physics 9702 — ${sectionType.charAt(0).toUpperCase() + sectionType.slice(1)} — Cambridge International</div>
+      ${html}
+    `;
+    setTimeout(() => window.print(), 100);
+  }, []);
+
   useEffect(() => {
     if (navigateToTopic) {
       const timer = setTimeout(() => setNavigateToTopic(undefined), 100);
@@ -1482,7 +1622,7 @@ export default function PhysicsRevisionPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="screen-wrapper min-h-screen flex flex-col bg-background">
       {/* Hidden Print Area */}
       <div id="print-area" className="print-content" style={{ display: "none" }} />
 

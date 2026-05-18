@@ -138,3 +138,61 @@ Stage Summary:
 - Real YouTube embeds for all 26 video tutorials across 12 topics
 - Channels: Physics Online, Science Shorts, Cognito, Primrose Kitten, DrPhysicsA
 - Print system, exam traps, marking scheme all working
+---
+Task ID: 4
+Agent: Fullstack Dev Agent
+Task: Expand physics reference data in physics-data.ts
+
+Work Log:
+- Read existing physics-data.ts (1125 lines) and worklog.md
+- Identified last export (emSpectrum) at line 1117–1125
+- Appended 5 new reference data exports after the emSpectrum array:
+  1. visibleLightSpectrum — 7 visible light colors with wavelength, frequency, hex codes
+  2. measurementInstruments — 12 common lab instruments with precision and usage notes
+  3. mnemonics — 12 physics mnemonics/memory aids across multiple topics
+  4. derivedUnits — 14 derived SI units expressed in base units
+  5. graphInterpretations — 9 graph types with gradient/area meanings and notes
+- Verified TypeScript compiles cleanly (tsc --noEmit, 0 errors)
+- File grew from 1125 to 1195 lines (+70 lines)
+- No existing content modified or deleted
+
+Stage Summary:
+- 5 new reference data arrays added to physics-data.ts
+- All exports are typed with proper TypeScript objects
+- Ready for import and use in frontend components
+- TypeScript compilation passes with zero errors
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Fix printing, nested button error, videos, and expand reference data
+
+Work Log:
+- Fixed nested `<button>` inside `<button>` hydration error in FormulaCard:
+  - Changed outer `<button>` to `<div role="button" tabIndex={0}>` with keyboard handlers
+  - Inner copy button remains as `<button>` — no more nesting violation
+- Fixed printing system:
+  - Dialog was printing itself instead of content (missing no-print class)
+  - Added `no-print` class to DialogContent
+  - Print dialog now closes BEFORE calling window.print() (200ms delay)
+  - Added `screen-wrapper` class to root div, hidden during print via CSS
+  - Made print-content use `position: fixed` with z-index to overlay screen content
+  - Extracted `buildPrintHtml()` as standalone function (shared between dialog and quick print)
+  - Added per-section quick print function `handleQuickPrint()` in main component
+- Fixed videos:
+  - Replaced iframe embeds with clickable link cards (PlayCircle icon + "Watch on YouTube" button)
+  - Changed all embed URLs (youtube.com/embed/) to regular watch URLs (youtube.com/watch?v=)
+  - Removed AspectRatio import (no longer needed)
+- Expanded reference data:
+  - Added 5 new reference sections: Visible Light Spectrum, Measurement Instruments, Mnemonics, Derived Units, Graph Interpretations
+  - Visual color spectrum bar with hex colors
+  - All new data imported and rendered in ReferenceSection
+- Cleaned up unused imports: useRef, Menu, X, ScrollArea, Tabs, TabsContent, TabsList, TabsTrigger, AspectRatio
+- Lint passes clean (0 errors, 0 warnings)
+
+Stage Summary:
+- All reported bugs fixed: nested button hydration error, printing dialog, video embeds
+- Print system now works correctly: hides screen content, shows only selected content in A4 format
+- Videos show as link cards instead of broken embeds
+- Reference section significantly expanded with 6 new tables/cards
+- Clean lint, page serving at 200
